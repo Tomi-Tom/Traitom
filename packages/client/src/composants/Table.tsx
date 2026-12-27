@@ -289,7 +289,7 @@ export function Table(props: TableProps) {
           <>
             <div className="mot-revele">
               <p>Le mot</p>
-              <strong data-ampleur={ampleur(vue.bilan.mot)} style={{ '--l': morceau(vue.bilan.mot) } as CSSProperties}>{vue.bilan.mot}</strong>
+              <strong data-ampleur={ampleur(vue.bilan.mot)} style={{ '--l': morceau(vue.bilan.mot), '--n': vue.bilan.mot.length } as CSSProperties}>{vue.bilan.mot}</strong>
               {essais(vue).map((e) => (
                 <p key={e} className="essai">
                   {typo(e)}

@@ -918,6 +918,9 @@
 .table[data-forme='couche'] .mot-revele :is(p:first-child, strong) {
   display: inline;
 }
+.table[data-forme='couche'] .mot-revele strong {
+  font-size: min(var(--t), max(14px, calc(9.2rem / (var(--n) * 0.6))));
+}
 .table[data-forme='couche'] .mot-revele p:first-child {
   margin-right: 0.5rem;
 }

@@ -49,7 +49,8 @@ describe('un seul appareil', () => {
       if (traitre) expect(document.body.textContent).not.toContain(p.manche.secret.mot);
       expect(document.body.textContent).not.toMatch(secrets(p));
       fireEvent.click(document.querySelector('.mains .bouton.crayon')!);
-      await waitFor(() => expect(attendus(partie())[0]).not.toBe(moi));
+      // La dernière à lire peut être la première à tracer : on regarde aussi la phase.
+      await waitFor(() => expect(`${partie().phase} ${attendus(partie())[0]}`).not.toBe(`distribution ${moi}`));
     }
     expect(fermees.size).toBe(1);
   }, 30_000);

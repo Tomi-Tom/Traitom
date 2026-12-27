@@ -20,6 +20,7 @@ const suite = async () => {
   for (let i = 0; i < 50 && (await marque()) === avant; i++) await p.waitForTimeout(50);
   if (!clavier && (await marque()) === avant && (await p.evaluate(() => !window.__ev.at(-1)?.includes('click')))) {
     p.perdus++;
+    console.log(`   appui sans effet (${avant.split(' ')[0]}) : ${JSON.stringify(await p.evaluate(() => window.__ev))}`);
     await p.tape('.mains .bouton.crayon:not(:disabled)');
     for (let i = 0; i < 60 && (await marque()) === avant; i++) await p.waitForTimeout(50);
   }

@@ -1344,7 +1344,7 @@ html[data-forme='table'] .fin .depart > :first-child {
 }
 /* Une grande tablée : l'addition se resserre pour que les boutons restent à l'écran. */
 html[data-forme='table'] .grande-addition[data-long] {
-  padding: 1.3rem 2rem 1.8rem;
+  padding: 1.1rem 2rem 1.6rem;
 }
 html[data-forme='table'] .grande-addition[data-long] h1 {
   font-size: 2.2rem;
@@ -1354,7 +1354,7 @@ html[data-forme='table'] .grande-addition[data-long] ol {
   padding: 0.25rem 0;
 }
 html[data-forme='table'] .grande-addition[data-long] li {
-  min-height: 2.15rem;
+  min-height: 1.95rem;
 }
 html[data-forme='table'] .grande-addition[data-long] .premier {
   font-size: 1.4rem;

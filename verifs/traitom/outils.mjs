@@ -135,6 +135,9 @@ export async function lire(p, avant = null) {
   await p.waitForTimeout(180);
   const mot = (await p.locator('.addition-mot').innerText()).trim();
   const note = (await p.locator('.addition-note').innerText()).trim();
+  // Ouverte, l'addition se lit en entier : ni sous la barre, ni hors de l'écran.
+  const lisible = await p.evaluate(() => [...document.querySelectorAll('.addition-dedans p')].filter((e) => e.checkVisibility()).every((e) => { const b = e.getBoundingClientRect(); return [b.top + 2, b.bottom - 2].every((y) => [b.left + 2, b.right - 2].every((x) => { const q = document.elementFromPoint(x, y); return !!q?.closest('.addition-dedans'); })); }));
+  exige(lisible, 'l’addition ouverte est cachée en partie');
   if (avant) await avant();
   await p.haut();
   await p.waitForFunction(() => !document.querySelector('.addition-dedans'), null, { timeout: 5000 });

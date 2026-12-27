@@ -3,3 +3,7 @@ traitom/local.mjs 390x844t 5
 traitom/local.mjs 1440x900 5
 traitom/local.mjs 390x844t 12 imposteurs=3
 traitom/local.mjs 1440x900 12 imposteurs=surprise
+traitom/local.mjs 320x568t 5 temps=30 encre=moyenne
+traitom/local.mjs 844x390t 5
+traitom/local.mjs 820x1180t 5
+traitom/local.mjs 1280x720 5 clavier=true vote=ouvert

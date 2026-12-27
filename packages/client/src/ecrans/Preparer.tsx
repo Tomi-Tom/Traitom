@@ -7,6 +7,7 @@ import { Cadre } from '../composants/Cadre.js';
 import { Carte } from '../composants/Carte.js';
 import { Mots } from '../composants/Mots.js';
 import { Signe } from '../composants/Signe.js';
+import { useForme } from '../lib/ecran.js';
 import { useRetour } from '../lib/retour.js';
 import { ecrireConvives, ecrireOptions, lireConvives, lireOptions, type Convive } from '../lib/memoire.js';
 import { SIGNES } from '../lib/signes.js';
@@ -30,6 +31,7 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
   const [mots, setMots] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
+  const grand = useForme() === 'table';
   const liste = useRef<HTMLOListElement>(null);
   useRetour(surRetour);
   const regler = (o: Options) => {
@@ -62,9 +64,11 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
   return (
     <Cadre className="salle" surRetour={surRetour} verre={false}>
       <main>
-        <form className="registre papier" onSubmit={(e) => void jouer(e)}>
-          <h1>{typo('Qui est à table ?')}</h1>
-          <p className="aide">Dans l’ordre où vous êtes assis. Touche un crayon pour en changer.</p>
+        <form className="registre" onSubmit={(e) => void jouer(e)}>
+          <div className="registre-tete">
+            <h1>{typo('Qui est à table ?')}</h1>
+            <p className="aide">Dans l’ordre où vous êtes assis. {grand ? 'Clique sur une assiette' : 'Touche un crayon'} pour en changer.</p>
+          </div>
           <ol ref={liste} data-n={convives.length}>
             {convives.map((c, i) => (
               <li key={i}>
@@ -97,8 +101,16 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
                 )}
               </li>
             ))}
+            {grand &&
+              Array.from({ length: JOUEURS_MAX - convives.length }, (_, i) => (
+                <li key={`vide${i}`} className="vide">
+                  <button type="button" onClick={ajouter} aria-label="Ajouter une chaise">
+                    <span aria-hidden="true">+</span>
+                  </button>
+                </li>
+              ))}
           </ol>
-          {convives.length < JOUEURS_MAX && (
+          {!grand && convives.length < JOUEURS_MAX && (
             <button type="button" className="lien" onClick={ajouter}>
               Ajouter une chaise
             </button>

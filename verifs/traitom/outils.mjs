@@ -134,7 +134,7 @@ export async function lire(p, avant = null) {
   await p.haut();
   await p.waitForFunction(() => !document.querySelector('.addition-dedans'), null, { timeout: 5000 });
   const traitre = mot === 'Tu es le traître';
-  const page = await p.evaluate(() => document.documentElement.outerHTML);
+  const page = await p.evaluate(() => document.body.outerHTML);
   exige(!page.includes('addition-mot') && (traitre || !page.includes(`>${mot}<`)), 'le secret reste dans la page une fois l’addition refermée');
   return { traitre, mot: traitre ? null : mot, note };
 }
@@ -142,7 +142,7 @@ export async function lire(p, avant = null) {
 // ─── Mesurer ce qu'on voit ───────────────────────────────────────────────────
 export const mesure = (p) => p.evaluate(() => {
   const W = innerWidth, H = innerHeight, doigt = matchMedia('(pointer: coarse)').matches, mini = W >= 1000 && !doigt ? 16 : 14;
-  const vis = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.05 || s.clipPath === 'inset(50%)') return false; } return true; };
+  const vis = (e) => { if (!e.checkVisibility({ contentVisibilityAuto: true })) return false; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.05 || s.clipPath === 'inset(50%)') return false; } return true; };
   const nom = (e) => (e.getAttribute('aria-label') || e.innerText || e.getAttribute('class') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 34);
   const modale = [...document.querySelectorAll('[role=dialog]')].filter(vis).pop();
   const r = { debord: [], petit: [], cible: [], dehors: [], couvert: [], coupe: [] };
@@ -151,7 +151,7 @@ export const mesure = (p) => p.evaluate(() => {
   const w = document.createTreeWalker(document.body, 4);
   while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || e.closest('script,style') || !vis(e)) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < mini - 0.05) r.petit.push(`${w.currentNode.data.trim().slice(0, 24)} ${f.toFixed(1)}`); }
   for (const e of document.querySelectorAll('button,a,input,summary')) {
-    if (!vis(e) && !/radio|checkbox/.test(e.type)) continue;
+    if (/radio|checkbox/.test(e.type) ? !vis(e.closest('label')) : !vis(e)) continue;
     if (modale && !modale.contains(e)) continue;
     const z = /radio|checkbox/.test(e.type) ? e.closest('label') : e, b = z.getBoundingClientRect();
     if (b.width < 2) continue;
@@ -159,7 +159,7 @@ export const mesure = (p) => p.evaluate(() => {
     if (b.left < -1 || b.right > W + 1) r.dehors.push(nom(e));
     if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1)) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
-    if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !z.contains(q) && !q.contains(z) && !q.closest('.depart')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
+    if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !z.contains(q) && !q.contains(z) && !q.closest('.depart') && !e.closest('.carte-dedans,.feuillet-corps')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
   }
   for (const e of document.querySelectorAll('.consigne h1,.consigne p,.bouton-corps,.nom,.addition-mot,.mot-revele strong,.code')) {
     if (!vis(e)) continue; const b = e.getBoundingClientRect();

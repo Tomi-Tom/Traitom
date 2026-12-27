@@ -47,13 +47,16 @@ export function Invitation({ code }: { code: string }) {
   );
 }
 
-export function Assis({ vue, envoyer }: { vue: VueSalon; envoyer: (m: MessageClient) => void }) {
+export function Assis({ vue, envoyer, vides = false }: { vue: VueSalon; envoyer: (m: MessageClient) => void; vides?: boolean }) {
+  const grand = useForme() === 'table';
   const hote = vue.moi === vue.hote;
   return (
     <ul className="assis">
       {vue.membres.map((m) => (
         <li key={m.id} className={m.connecte ? '' : 'absent'}>
-          <Signe s={m.signe} />
+          <span className="assis-signe">
+            <Signe s={m.signe} />
+          </span>
           <span className="nom">
             {m.nom}
             <small>{!m.connecte ? 'absent' : m.id === vue.moi ? 'toi' : m.id === vue.hote ? 'tient la table' : ''}</small>
@@ -67,6 +70,7 @@ export function Assis({ vue, envoyer }: { vue: VueSalon; envoyer: (m: MessageCli
           )}
         </li>
       ))}
+      {vides && grand && Array.from({ length: JOUEURS_MAX - vue.membres.length }, (_, i) => <li key={`vide${i}`} className="vide" aria-hidden="true" />)}
     </ul>
   );
 }
@@ -86,11 +90,13 @@ export function Salle({ vue, envoyer, erreur, bandeau, surPartir }: { vue: VueSa
     <Cadre className="salle en-ligne" surRetour={surPartir} retour="Quitter" verre={false}>
       {bandeau}
       <main>
-        <section className="registre papier">
-          <h1>La table est ouverte</h1>
-          <Invitation code={vue.code} />
-          <Assis vue={vue} envoyer={envoyer} />
-          {vue.membres.length < JOUEURS_MAX && <p className="aide">{typo(manque > 0 ? `Encore ${manque} ${manque > 1 ? 'personnes' : 'personne'} et on peut jouer. La table a ${JOUEURS_MAX} places.` : `On peut jouer, ou attendre du monde : ${JOUEURS_MAX} places.`)}</p>}
+        <section className="registre">
+          <div className="registre-tete">
+            <h1>La table est ouverte</h1>
+            <Invitation code={vue.code} />
+          </div>
+          <Assis vue={vue} envoyer={envoyer} vides />
+          {vue.membres.length < JOUEURS_MAX && <p className="aide places">{typo(manque > 0 ? `Encore ${manque} ${manque > 1 ? 'personnes' : 'personne'} et on peut jouer. La table a ${JOUEURS_MAX} places.` : `On peut jouer, ou attendre du monde : ${JOUEURS_MAX} places.`)}</p>}
           <fieldset className="pots">
             <legend>Ton crayon</legend>
             {SIGNES.map((s, i) => {

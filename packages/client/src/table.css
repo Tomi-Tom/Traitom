@@ -171,7 +171,7 @@
   gap: 0.5rem;
   background: var(--papier);
   margin-inline: -0.5rem;
-  padding: calc(0.3rem + env(safe-area-inset-top)) 0.5rem 0.4rem;
+  padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0.45rem;
   box-shadow: 0 5px 0 var(--ombre);
   z-index: 4;
 }
@@ -272,7 +272,7 @@
 .addition-dedans,
 .mot-revele {
   --z: 0.42rem;
-  background: conic-gradient(from 135deg at top, #fff 90deg, #0000 0) bottom / calc(var(--z) * 2) var(--z) repeat-x, linear-gradient(#fff 0 0) top / 100% calc(100% - var(--z) + 1px) no-repeat;
+  background: conic-gradient(from 135deg at top, var(--souche) 90deg, #0000 0) bottom / calc(var(--z) * 2) var(--z) repeat-x, linear-gradient(var(--souche) 0 0) top / 100% calc(100% - var(--z) + 1px) no-repeat;
 }
 .addition-prise {
   width: 100%;
@@ -282,7 +282,7 @@
   justify-items: center;
   align-content: center;
   gap: 0.15rem;
-  border-top: 2px dashed #9aa1b8;
+  border-top: 2px dashed #b06a7c;
   touch-action: none;
 }
 .addition-prise .signe,
@@ -305,7 +305,7 @@
   max-width: calc(100vw - 1.4rem);
   min-height: 9.5rem;
   padding: 0.7rem 1rem 1.2rem;
-  background: #fff;
+  background: var(--souche);
   display: grid;
   align-content: center;
   transform-origin: bottom;
@@ -319,7 +319,7 @@
 .addition-tete {
   font-size: 1rem;
   color: var(--encre-douce);
-  border-bottom: 1.5px solid #c4c8d6;
+  border-bottom: 1.5px solid #cf9aa5;
   padding-bottom: 0.2rem;
 }
 .addition-mot {
@@ -362,7 +362,7 @@
   font-size: 1.15rem;
 }
 .addition.ouverte .addition-prise {
-  background: #fff6d2;
+  background: #fbd3d3;
 }
 
 .mot-revele {
@@ -538,6 +538,29 @@
   align-content: center;
 }
 
+/* Un grand téléphone a la place de vraies assiettes. */
+@media (min-height: 760px) {
+  .convives.rangee {
+    --assiette: 3.2rem;
+    padding: 0.8rem 0 0.2rem;
+  }
+  .convives.rangee .nom {
+    font-size: 1.05rem;
+  }
+  .convives.rangee[data-serre] {
+    --assiette: min(2.9rem, 12vw);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6rem 0.1rem;
+    justify-items: center;
+  }
+  .convives.rangee[data-serre] .nom {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+}
+
 /* En grille : quand on choisit quelqu'un, et au bilan. */
 .convives.grille {
   --assiette: 2.7rem;
@@ -617,7 +640,7 @@
 /* ─── La grande table ──────────────────────────────────────────────────── */
 
 .table[data-forme='table'] {
-  --haut: 6.1rem;
+  --haut: 6.5rem;
   --fh: min(calc(var(--vue-h, 100dvh) - var(--haut) - 2.2rem), calc(46vw / 0.875));
   --fl: calc(var(--fh) * 0.875);
   --cote: calc((100vw - var(--fl)) / 2);
@@ -636,8 +659,8 @@
   position: absolute;
   inset: 0 0 auto;
   margin: 0;
-  height: calc(var(--haut) - 1rem);
-  padding: 0 1.2rem;
+  height: var(--haut);
+  padding: 0.2rem 1.2rem 0.7rem;
   background: none;
   box-shadow: none;
 }

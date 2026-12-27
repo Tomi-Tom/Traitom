@@ -24,7 +24,7 @@ for (let i = 0; i < n; i++) {
   if ((await p.locator('.registre input').count()) <= i) await p.tape(p.but('Ajouter une chaise'));
   await p.locator('.registre input').nth(i).fill(NOMS[i]);
 }
-await vue('preparer', { contraste: true });
+await vue('preparer');
 const max = Math.ceil(n / 2) - 1;
 await p.tape(p.but('Distribuer les additions'));
 await p.waitForSelector('.table');

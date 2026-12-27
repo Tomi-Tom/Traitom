@@ -361,7 +361,7 @@ export function Table(props: TableProps) {
 function suiteLecture(vue: VuePartie, partage: boolean): string {
   if (!partage) return 'J’ai lu mon addition';
   const reste = vue.attendus.filter((id) => id !== vue.moi?.id);
-  return reste.length ? `J’ai lu, je passe à ${nomDe(vue, reste[0]!)}` : 'J’ai lu, on dessine';
+  return reste.length ? `J’ai lu, à ${nomDe(vue, reste[0]!)}` : 'J’ai lu, on dessine';
 }
 
 interface Contexte {

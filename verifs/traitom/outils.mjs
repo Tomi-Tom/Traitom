@@ -29,7 +29,7 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
   const [width, height] = taille(t);
   const doigt = auDoigt(t);
   const c = garde ?? (await b.newContext({ viewport: { width, height }, deviceScaleFactor: doigt ? 2 : 1, hasTouch: doigt, isMobile: doigt, reducedMotion: calme ? 'reduce' : 'no-preference' }));
-  if (options) await c.addInitScript((o) => { if (!sessionStorage.getItem('pose')) { localStorage.setItem('traitom.options', JSON.stringify(o)); sessionStorage.setItem('pose', '1'); } }, options);
+  if (options) await c.addInitScript((o) => { if (location.protocol !== 'about:' && !sessionStorage.getItem('pose')) { localStorage.setItem('traitom.options', JSON.stringify(o)); sessionStorage.setItem('pose', '1'); } }, options);
   const p = await c.newPage();
   Object.assign(p, { taille: t, doigt, err: [], trames: [], envois: [] });
   p.on('pageerror', (e) => p.err.push('EXC ' + e.message));

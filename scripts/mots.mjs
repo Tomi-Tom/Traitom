@@ -9,14 +9,15 @@
  * une difficulté DE DESSIN, qui n'a rien à voir avec celle d'Undertom : « Solitude » est
  * un mot facile à dire et presque impossible à dessiner.
  *
- * Rien n'est jeté : ce qui se dessine mal passe en difficile. Le résultat est enregistré
+ * Le tri est fait à la main dans `mots-niveaux.mjs` : seuls les mots de ses trois listes
+ * entrent dans le jeu. Undertom donne les thèmes de chaque mot. Le résultat est enregistré
  * dans le dépôt, le jeu n'a donc jamais besoin d'Undertom pour tourner.
  */
 import { build } from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { DURS, FACILES, MOYENS, NIVEAUX } from './mots-niveaux.mjs';
+import { DIFFICILES, FACILES, MOYENS } from './mots-niveaux.mjs';
 
 const undertom = path.resolve(process.argv[2] ?? '../Undertom');
 const sortie = path.resolve('packages/engine/src/mots-donnees.ts');
@@ -45,37 +46,46 @@ function ajouter(brut, theme, d) {
 for (const p of u.PAIRES) if (!p.lien) for (const m of p.mots) ajouter(m, p.categorie, p.difficulte);
 for (const p of u.PAIRES) if (p.lien) p.mots.forEach((m, i) => ajouter(m, p.lien[i], p.difficulte));
 
-const listes = [FACILES, MOYENS, DURS].map((l) => new Set(l.split('|').map(cle)));
-const inconnus = listes.flatMap((l) => [...l]).filter((c) => !mots.has(c));
+/** Un thème plus maigre que ça ne tient pas une soirée : on ne le propose pas. */
+const THEME_MIN = 15;
+
+const niveaux = new Map();
+[FACILES, MOYENS, DIFFICILES].forEach((l, i) => {
+  // Un mot écrit deux fois garde le niveau le plus facile.
+  for (const m of l.split(/[|\n]/).map(cle)) if (m && !niveaux.has(m)) niveaux.set(m, i + 1);
+});
+const inconnus = [...niveaux.keys()].filter((c) => !mots.has(c));
 if (inconnus.length) console.warn('Dans les listes, mais pas chez Undertom :', inconnus.join(' | '));
 
-function niveau(c, m) {
-  if (listes[2].has(c)) return 3;
-  if (listes[1].has(c)) return 2;
-  if (listes[0].has(c)) return 1;
-  const g = [...m.themes].find((t) => generales.has(t));
-  if (g) return m.mot.length > 24 ? 3 : NIVEAUX[g][m.d - 1];
-  // Un thème précis se coche exprès : ses vedettes sont moyennes, le reste est difficile.
-  return m.d === 1 && m.mot.length <= 22 ? 2 : 3;
-}
+const gardes = new Map([...mots].filter(([c]) => niveaux.has(c)));
+const taille = new Map();
+for (const m of gardes.values()) for (const t of m.themes) taille.set(t, (taille.get(t) ?? 0) + 1);
+/** Des thèmes au nom de marque : leurs mots restent, rangés ailleurs. */
+const MARQUES = new Set(['minecraft', 'animal-crossing', 'clash-royale-clash-of-clans']);
+const tient = (t) => !MARQUES.has(t) && (taille.get(t) ?? 0) >= THEME_MIN;
+/** Les mots dont le seul thème d'Undertom est trop maigre pour ce jeu. */
+const RATTACHES = { cuisine: 'Camembert|Beurre|Gruyère|Fromage râpé|Fromage|Brique de lait|Bouteille de lait|Plateau de fromages|Planche de charcuterie', jeux: 'Quilles', 'moyen-age': 'Arc|Catapulte', sciences: 'Panneau solaire' };
+for (const [theme, l] of Object.entries(RATTACHES)) for (const m of l.split('|')) mots.get(cle(m)).themes.add(theme);
 
 // Chaque mot est écrit une fois, dans son premier thème ; les autres thèmes y renvoient.
 const blocs = new Map(u.CATEGORIES.map((c) => [c.id, [[], [], []]]));
 const renvois = new Map();
 const compte = [0, 0, 0];
-const parDefaut = [0, 0, 0];
-for (const [c, m] of mots) {
-  const n = niveau(c, m);
-  const [premier, ...autres] = [...m.themes].sort((a, b) => Number(generales.has(b)) - Number(generales.has(a)));
-  if (m.mot.includes('|')) throw new Error(`Barre interdite : ${m.mot}`);
+for (const [c, m] of gardes) {
+  const n = niveaux.get(c);
+  const [premier, ...autres] = [...m.themes].filter(tient).sort((a, b) => Number(generales.has(b)) - Number(generales.has(a)));
+  if (!premier) {
+    console.warn('Aucun thème assez fourni pour :', m.mot);
+    continue;
+  }
+  if (/[|(]/.test(m.mot)) throw new Error(`Barre ou parenthèse interdite : ${m.mot}`);
   blocs.get(premier)[n - 1].push(m.mot);
   compte[n - 1] += 1;
-  if (generales.has(premier)) parDefaut[n - 1] += 1;
   for (const a of autres) renvois.set(a, [...(renvois.get(a) ?? []), m.mot]);
 }
 
-const familles = u.FAMILLES.map((f) => ({ id: f.id, nom: f.nom, general: true, themes: f.categories.map((id) => ({ id, nom: u.CATEGORIES.find((c) => c.id === id).nom })) }));
-const rayons = u.RAYONS.map((x) => ({ id: `rayon-${x.id}`, nom: x.nom, general: false, themes: x.themes.map((t) => ({ id: t.id, nom: t.nom })) }));
+const familles = u.FAMILLES.map((f) => ({ id: f.id, nom: f.nom, general: true, themes: f.categories.filter(tient).map((id) => ({ id, nom: u.CATEGORIES.find((c) => c.id === id).nom })) }));
+const rayons = u.RAYONS.map((x) => ({ id: `rayon-${x.id}`, nom: x.nom, general: false, themes: x.themes.filter((t) => tient(t.id)).map((t) => ({ id: t.id, nom: t.nom })) })).filter((x) => x.themes.length);
 const s = (x) => `'${x.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 let t = `/* Fabriqué par scripts/mots.mjs à partir des mots d'Undertom. Ne pas modifier à la main. */
 
@@ -102,4 +112,4 @@ for (const f of [...familles, ...rayons]) {
 }
 fs.writeFileSync(sortie, `${t}];\n`);
 console.log(`${u.PAIRES.length} paires, ${lus} mots lus, ${mots.size} mots différents.`);
-console.log(`Dessin : ${compte[0]} faciles, ${compte[1]} moyens, ${compte[2]} difficiles. Cochés d'office : ${parDefaut.join(' / ')}.`);
+console.log(`Gardés pour le dessin : ${compte[0]} faciles, ${compte[1]} moyens, ${compte[2]} difficiles.`);

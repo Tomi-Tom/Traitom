@@ -355,6 +355,13 @@ html[data-forme='table'] .arcade-son-curseur {
   inset: auto 0 1.4%;
   text-align: center;
   font: 700 clamp(14px, 6.2cqw, 3rem) / 1 var(--main);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+}
+.accueil .question[data-la] {
+  opacity: 1;
+  transition: opacity 0.4s;
 }
 .goutte {
   position: absolute;
@@ -720,6 +727,10 @@ html[data-forme='table'] .registre ol input {
   border-bottom: 0;
   text-align: center;
   box-shadow: 3px 4px 0 var(--ombre);
+}
+html[data-forme='table'] .registre ol [data-long] input {
+  font-size: 1.1rem;
+  padding-inline: 0;
 }
 html[data-forme='table'] .registre ol input:focus-visible {
   box-shadow: 0 0 0 3px #1f5fc4;
@@ -1262,7 +1273,7 @@ html[data-forme='table'] .fin .galerie {
   grid-row: 1 / 5;
   grid-column: 1;
   align-self: center;
-  width: min(46vw, calc((100dvh - 8rem) * 0.86));
+  width: min(46vw, calc((100dvh - 12rem) * 0.85));
   overflow: visible;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1295,6 +1306,15 @@ html[data-forme='table'] .grande-addition h1 {
 }
 html[data-forme='table'] .fin .depart {
   width: 21rem;
+}
+
+/* Sur grand écran, on lit de plus loin : rien d'utile sous 1,125 fois le texte de base. */
+html[data-forme='table'] :is(.aide, .case small, .groupe summary span, .rayon summary span, .rayon .extrait, .assis small, .sorties small, .reprise span, .grande-addition .unite, .barre-simple .arcade-lien, .addition-tete, .mot-revele p, kbd) {
+  font-size: 1.125rem;
+}
+html[data-forme='table'] .menu-accueil :is(section p, .lien),
+html[data-forme='table'] .feuillet-corps {
+  font-size: 1.2rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

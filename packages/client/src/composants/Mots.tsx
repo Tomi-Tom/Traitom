@@ -53,7 +53,7 @@ function Rayonnage({ m, options, surOptions }: { m: Reserve; options: Options; s
       </p>
       <label className="recherche">
         <span>Chercher un thème</span>
-        <input type="search" value={cherche} onChange={(e) => setCherche(e.target.value)} placeholder="Harry Potter, desserts, football" autoComplete="off" />
+        <input type="search" value={cherche} onChange={(e) => setCherche(e.target.value)} placeholder="desserts, dinosaures, Noël" autoComplete="off" />
       </label>
       {surOptions && options.themes.length > 0 && (
         <button type="button" className="lien" onClick={() => surOptions({ ...options, themes: [] })}>
@@ -99,7 +99,7 @@ function Rayonnage({ m, options, surOptions }: { m: Reserve; options: Options; s
                         .motsDuTheme(t.id)
                         .filter((x) => niveaux.includes(x.niveau))
                         .map((x) => x.mot)
-                        .join(', ') || 'Rien à cette difficulté : coche « Mots difficiles » dans la carte.'}
+                        .join(', ') || 'Rien à cette difficulté : choisis-en une autre dans la carte.'}
                     </p>
                   )}
                 </li>

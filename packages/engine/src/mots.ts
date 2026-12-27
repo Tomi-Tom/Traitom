@@ -95,12 +95,14 @@ export function tirerMot(
 ): MotTire {
   const h = new Hasard(graine);
   const deja = new Set(sortis.map(cleMot));
-  const niveaux = choix.niveaux.length ? choix.niveaux : ([1, 2] as const);
+  const niveaux = choix.niveaux.length ? choix.niveaux : ([1] as const);
   const reserve = (n: readonly Niveau[], neufs: boolean) =>
     themesChoisis(choix.themes)
       .map((id) => ({ id, mots: PAR_THEME.get(id)!.filter((m) => n.includes(m.niveau) && !(neufs && deja.has(cleMot(m.mot)))) }))
       .filter((t) => t.mots.length > 0);
   let l = reserve(niveaux, true);
+  // Tout est sorti : un mot d'une autre difficulté vaut mieux qu'un mot déjà vu.
+  if (l.length === 0) l = reserve([1, 2, 3], true);
   if (l.length === 0) l = reserve(niveaux, false);
   // Un thème coché n'a peut-être rien à cette difficulté : mieux vaut un mot difficile que pas de manche.
   if (l.length === 0) l = reserve([1, 2, 3], false);

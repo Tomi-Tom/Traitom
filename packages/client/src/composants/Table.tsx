@@ -5,7 +5,7 @@
  */
 import { BoutonSon } from '@tombp/arcade';
 import { TENTATIVE_MAX, combienDesigner, type Action, type Scrutin, type VuePartie } from '@traitom/engine';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 
 import { useClavier, useEcranAllume, useForme, vibrer } from '../lib/ecran.js';
 import { enregistrerDessin } from '../lib/image.js';
@@ -216,7 +216,7 @@ export function Table(props: TableProps) {
   const attendu = vue.aQui ?? moi;
 
   return (
-    <div className="table" data-phase={phase} data-garde={garde || undefined} data-forme={forme}>
+    <div className="table" data-phase={phase} data-garde={garde || undefined} data-leve={leve || undefined} data-forme={forme} data-gens={places.length > 6 ? 'beaucoup' : 'peu'} style={{ '--par-deux': Math.ceil(places.length / 2), '--par-trois': Math.ceil(places.length / 3) } as CSSProperties}>
       <Decor />
       <header className="barre">
         <button type="button" className="rond" onClick={props.surMenu} aria-label="Menu">
@@ -240,7 +240,7 @@ export function Table(props: TableProps) {
 
       <Convives
         places={places}
-        genre={phase === 'dessin' || phase === 'distribution' || phase === 'chance' ? 'rangee' : 'grille'}
+        genre={forme === 'table' ? 'ronde' : phase === 'dessin' || phase === 'distribution' || phase === 'chance' ? 'rangee' : 'grille'}
         surChoix={peutVoter ? designer : regarder}
         choisis={peutVoter ? choix : regarde !== null ? [regarde] : []}
         geste={peutVoter ? 'Désigner' : 'Voir les lignes de'}
@@ -404,7 +404,7 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       const combien = nb !== null && nb > 1 ? `Il y a ${nb} traîtres. ` : '';
       if (c.garde) return { titre: `Passe l’appareil à ${nom(moi)}`, detail: 'Son vote est secret.', ...signe(moi) };
       if (c.peutVoter) {
-        const qui = vue.revote ? vue.candidats.length > 3 ? 'Égalité ! On vote une seconde fois.' : `Égalité ! Second vote, entre ${nomsDe(vue, vue.candidats)}.` : `${combien}Pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'} devant ${c.aDesigner > 1 ? 'eux' : 'quelqu’un'}.`;
+        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! Second vote, entre ${nomsDe(vue, vue.candidats)}.` : `${combien}Pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'} devant ${c.aDesigner > 1 ? 'eux' : 'quelqu’un'}.`;
         return { titre: partage ? `${nom(moi)}, qui est le traître ?` : 'Qui n’avait pas le mot ?', detail: qui, ...signe(moi) };
       }
       return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };
@@ -412,8 +412,8 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
     case 'depouillement': {
       const s = c.scrutin!;
       if (!c.scene.accuse) return { titre: 'On compte les salières', detail: '' };
-      if (s.suite === 'revote') return { titre: s.egalite.length > 3 ? `Égalité à ${s.egalite.length} !` : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On vote une seconde fois, entre eux seulement.' };
-      if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? (s.egalite.length > 3 ? `Égalité à ${s.egalite.length}.` : `Égalité entre ${nomsDe(vue, s.egalite)}.`) : 'Aucune salière sur la table.' };
+      if (s.suite === 'revote') return { titre: s.egalite.length > 2 ? 'Égalité !' : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On vote une seconde fois, entre eux seulement.' };
+      if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? (s.egalite.length > 2 ? `Égalité à ${s.egalite.length}.` : `Égalité entre ${nomsDe(vue, s.egalite)}.`) : 'Aucune salière sur la table.' };
       if (!c.scene.fini) return { titre: `La table accuse ${nomsDe(vue, s.accuses)}`, detail: 'Et…' };
       const innocents = s.accuses.filter((id) => !s.coupables.includes(id));
       const titre = s.coupables.length ? `${nomsDe(vue, s.coupables)} ${s.coupables.length > 1 ? 'n’avaient' : 'n’avait'} pas le mot !` : `Raté : ${nomsDe(vue, innocents)} ${innocents.length > 1 ? 'avaient' : 'avait'} le mot`;
@@ -473,10 +473,10 @@ function Etui({ vue, vif, leve, aMoi, signe: s, poser, refaire, bloque, clavier 
       <p>
         {aMoi
           ? compte
-            ? 'Le crayon s’use : quand il est fini, ta ligne aussi.'
+            ? 'Il s’use en traçant.'
             : clavier
-              ? 'Clique et garde appuyé pour tracer.'
-              : 'Pose ton doigt sur la feuille et trace.'
+              ? 'Clique et garde appuyé.'
+              : 'Trace au doigt.'
           : typo('Regarde bien.')}
       </p>
     </div>

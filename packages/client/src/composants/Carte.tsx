@@ -77,7 +77,7 @@ export function Carte({ options: o, surOptions, joueurs, surMots, lecture = fals
               <Case
                 key={n}
                 titre={`Mots ${NIVEAUX[n - 1]!}`}
-                aide={['Un chat, une échelle, un parapluie.', 'Il faut réfléchir un peu.', 'Les idées, les noms propres : pour artistes.'][n - 1]}
+                aide={['Un chat, une échelle, un parapluie.', 'Une raclette, un pirate à trouver au bon détail.', 'Une scène entière, ou un détail qui change tout.'][n - 1]}
                 valeur={o.niveaux.includes(n)}
                 // Il en reste toujours au moins un de coché.
                 surChoix={(v) => mettre({ niveaux: v ? ([1, 2, 3] as const).filter((x) => x === n || o.niveaux.includes(x)) : o.niveaux.length > 1 ? o.niveaux.filter((x) => x !== n) : o.niveaux })}

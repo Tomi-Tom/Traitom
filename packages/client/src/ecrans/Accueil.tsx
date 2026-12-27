@@ -31,6 +31,8 @@ export function Accueil({ reprises, surLocal, surEnLigne, surRegles, surMots }: 
   const [ajoutes, setAjoutes] = useState<Trait[]>([]);
   const traits = useMemo(() => [...depart, ...ajoutes], [depart, ajoutes]);
   const vif = useMemo(() => new TraitVif(), []);
+  /** La question n'arrive qu'une fois le dessin fini : le crayon ne passe jamais dessus. */
+  const [fini, setFini] = useState(false);
   const crayon = useRef(6);
   const [main, setMain] = useState(7);
   const etat = useSyncExternalStore(vif.abonner, vif.etat);
@@ -47,9 +49,9 @@ export function Accueil({ reprises, surLocal, surEnLigne, surRegles, surMots }: 
       <main>
         <h1 className="sr-only">Traitom</h1>
         <div className="centre">
-          <Feuille traits={traits} signeDe={identite} vif={vif} main={prise} rejeu={1} cadence={300} legende="Traitom, écrit au crayon, une couleur par lettre. Dessous, un vélo dessiné à plusieurs, et un sourire qui n’a rien à y faire.">
+          <Feuille traits={traits} signeDe={identite} vif={vif} main={prise} rejeu={1} cadence={300} surRejeu={(i) => setFini(i === null)} legende="Traitom, écrit au crayon, une couleur par lettre. Dessous, un vélo dessiné à plusieurs, et un sourire qui n’a rien à y faire.">
             <Goutte />
-            <p className="question">{typo('Et qui n’avait pas le mot ?')}</p>
+            <p className="question" data-la={fini || undefined}>{typo('Et qui n’avait pas le mot ?')}</p>
           </Feuille>
         </div>
         <div className="menu-accueil">

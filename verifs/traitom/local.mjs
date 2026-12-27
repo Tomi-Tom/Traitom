@@ -18,7 +18,10 @@ const suite = async () => {
   if (clavier) await p.keyboard.press('Enter');
   else await p.tape('.mains .bouton.crayon:not(:disabled)');
   for (let i = 0; i < 100 && (await marque()) === avant; i++) await p.waitForTimeout(50);
-  exige((await marque()) !== avant, 'le bouton principal n’a rien fait');
+  if ((await marque()) === avant) {
+    await p.screenshot({ path: `traitom/vues/echec-${T}-${n}.png` });
+    exige(false, `le bouton principal n’a rien fait (${avant} ; ${await p.locator('.erreur').allInnerTexts()} ; actif : ${await p.evaluate(() => document.activeElement?.className)})`);
+  }
   await p.waitForTimeout(40);
 };
 await vue('accueil', { attente: 3600, contraste: true });
@@ -39,6 +42,8 @@ for (let garde = 0; garde < 900; garde++) {
   const phase = await p.phase();
   if (phase === 'fin') break;
   const s = await etat();
+  // Qu'on se passe l'appareil ou qu'on dessine, la page ne contient jamais le mot.
+  if (mot && !['bilan', 'fin', 'chance', 'depouillement'].includes(phase)) exige(!(await p.evaluate((m) => { const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) if (w.currentNode.data.trim() === m) return true; return false; }, mot)), `« ${mot} » se lit pendant ${phase}`);
   if (phase === 'garde') { await vue('passe'); await suite(); continue; }
   if (phase === 'distribution') {
     if (lus === 0) { mot = null; traitres = []; k = 0; manche++; await vue('distribution', { contraste: true }); }
@@ -116,6 +121,8 @@ for (let garde = 0; garde < 900; garde++) {
 }
 ko(manche === (o.manches ?? 3) || o.manches === 0, `${manche} manches jouées`);
 await vue('fin', { contraste: true });
+ko(true, 'le mot n’a jamais été dans la page hors de l’addition ouverte');
+vue.stable();
 vue.erreurs();
 await planche(vue.fichiers, `planche-local-${T}-${n}`, T.endsWith('t') && !T.startsWith('844') ? 844 : 560, T.endsWith('t') && !T.startsWith('844') ? 9 : 4);
 bilan();

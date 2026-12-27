@@ -5,19 +5,24 @@ import { memeMot } from './texte.js';
 import { LONGUEUR_ENCRE, POINTS_MAX, Plume, longueur, relireTrait } from './trait.js';
 
 describe('la réserve de mots', () => {
-  it('reprend tous les mots d’Undertom, avec des thèmes du quotidien cochés au départ', () => {
-    expect(IDS_THEMES.length).toBeGreaterThan(300);
+  it('ne garde que des mots qui se dessinent, avec des thèmes du quotidien cochés au départ', () => {
+    expect(IDS_THEMES.length).toBeGreaterThan(60);
     const tous = new Set(IDS_THEMES.flatMap((t) => motsDuTheme(t).map((m) => m.mot)));
-    expect(tous.size).toBe(35_823);
+    expect(tous.size).toBeGreaterThan(2_500);
     expect(compterMots(IDS_THEMES, [1, 2, 3])).toBe(tous.size);
     expect(themesChoisis([])).toEqual(THEMES_DEPART);
-    expect(compterMots([], [1, 2])).toBeGreaterThan(3_000);
+    // Une longue soirée avec le réglage de départ : les mots faciles du quotidien.
+    expect(compterMots([], [1])).toBeGreaterThan(550);
+    for (const t of IDS_THEMES) expect(motsDuTheme(t).length, t).toBeGreaterThanOrEqual(15);
     for (const r of RAYONS) for (const t of r.themes) expect(t.compte.reduce((a, b) => a + b)).toBe(motsDuTheme(t.id).length);
   });
 
-  it('ce qui se dessine mal est rangé en difficile', () => {
+  it('ne montre jamais de parenthèse, et range honnêtement', () => {
     const niveau = new Map(IDS_THEMES.flatMap((t) => motsDuTheme(t).map((m) => [m.mot, m.niveau] as const)));
-    for (const m of ['Chat', 'Parapluie', 'Vélo', 'Échelle']) expect([1, 2], m).toContain(niveau.get(m));
+    for (const m of niveau.keys()) expect(m).not.toMatch(/[()|]/);
+    for (const m of ['Chat', 'Parapluie', 'Vélo', 'Échelle', 'Fromage']) expect(niveau.get(m), m).toBe(1);
+    for (const m of ['Kiosque', 'Raclette']) expect(niveau.get(m), m).toBe(2);
+    for (const m of ['Jean', 'Dalton', 'Gare routière', 'Coca-Cola', 'Liberté', 'France']) expect(niveau.has(m), m).toBe(false);
   });
 
   it('un mot sorti ne revient pas tant qu’il en reste', () => {

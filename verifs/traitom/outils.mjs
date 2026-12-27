@@ -45,7 +45,7 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
   p.tape = async (sel, ms = 30) => {
     const l = typeof sel === 'string' ? p.locator(sel).first() : sel.first();
     await l.waitFor({ state: 'visible', timeout: 12000 });
-    await l.evaluate((e) => { if (e.closest('.ecran,.feuillet-corps')) e.scrollIntoView({ block: 'center' }); });
+    await l.evaluate((e) => { if (e.closest('.ecran,.feuillet-corps,.convives')) e.scrollIntoView({ block: 'center' }); });
     const r = await l.boundingBox();
     await p.bas(r.x + r.width / 2, r.y + r.height / 2);
     await p.waitForTimeout(ms);
@@ -120,7 +120,8 @@ export async function tracer(p, pts, { lacher = true, pas = 0, milieu = null } =
     if (milieu && i === Math.floor(pts.length / 2)) await milieu();
   }
   if (lacher) await p.haut();
-  await p.waitForTimeout(50);
+  // Personne n'appuie sur un bouton un dixième de seconde après avoir levé le crayon.
+  await p.waitForTimeout(lacher && p.doigt ? 350 : 50);
 }
 /** Maintient l'addition, lit, relâche, et vérifie que rien ne reste dans la page. */
 export async function lire(p, avant = null) {
@@ -157,29 +158,31 @@ export const mesure = (p) => p.evaluate(() => {
     if (b.width < 2) continue;
     if (doigt && (b.width < 43.5 || b.height < 43.5)) r.cible.push(`${nom(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     if (b.left < -1 || b.right > W + 1) r.dehors.push(nom(e));
-    if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1) && !(e.closest('.convives') && document.querySelector('[data-phase=bilan]'))) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
+    if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1) && !(e.closest('.convives') && document.querySelector('[data-phase=bilan],[data-phase=vote],[data-phase=depouillement]'))) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
     if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !z.contains(q) && !q.contains(z) && !q.closest('.depart') && !e.closest('.carte-dedans,.feuillet-corps')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
   }
-  for (const e of document.querySelectorAll('.consigne h1,.consigne p,.bouton-corps,.nom,.addition-mot,.mot-revele strong,.code')) {
+  for (const e of document.querySelectorAll('.consigne h1,.consigne p,.bouton-corps,.nom,.nom > span,.etui p,.addition-mot,.mot-revele strong,.code')) {
     if (!vis(e)) continue; const b = e.getBoundingClientRect();
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) r.coupe.push(`${nom(e)} +${e.scrollWidth - e.clientWidth}`);
     if (b.left < -1 || b.right > W + 1) r.coupe.push(`${nom(e)} sort de l’écran`);
   }
   // Rien ne doit se poser sur la feuille ni sur un autre convive.
+  const table = document.querySelector('.table'), defile = table && table.scrollHeight > table.clientHeight + 2;
   const f = document.querySelector('.table .feuille')?.getBoundingClientRect();
   if (f) {
     const cote = Math.round(f.width);
-    if (f.left < -1 || f.right > W + 1 || f.bottom > H + 1) r.dehors.push('la feuille');
+    if (f.left < -1 || f.right > W + 1 || (!defile && f.bottom > H + 1)) r.dehors.push('la feuille');
     const pieces = [...document.querySelectorAll('.convive .assiette,.convive .nom,.cote-addition > *,.mains > *,.consigne')].filter((e) => vis(e) && e.getBoundingClientRect().width > 1);
     const rect = (e) => e.getBoundingClientRect();
     const croise = (a, b, m = 3) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
-    for (const e of pieces) if (croise(rect(e), f)) r.couvert.push(`${nom(e)} sur la feuille`);
+    for (const e of pieces) if (!(defile && e.closest('.mains')) && croise(rect(e), f)) r.couvert.push(`${nom(e)} sur la feuille`);
     for (let i = 0; i < pieces.length; i++) for (let k = i + 1; k < pieces.length; k++) {
       const [a, b] = [pieces[i], pieces[k]]; if (a.closest('.convive') && a.closest('.convive') === b.closest('.convive')) continue;
+      if (defile && (a.closest('.mains') || b.closest('.mains'))) continue;
       if (croise(rect(a), rect(b))) r.couvert.push(`${nom(a)} et ${nom(b)}`);
     }
-    r.feuille = [`${cote}x${Math.round(f.height)}`];
+    r.feuille = [`${cote}x${Math.round(f.height)}`, Math.round(f.top + table.scrollTop)];
   }
   return r;
 });
@@ -195,11 +198,15 @@ export function album(p, prefixe) {
     await p.screenshot({ path: x });
     f.push(x);
     const { feuille, ...m } = await mesure(p);
+    if (feuille) (vue.feuilles[feuille.join(' à ')] ??= []).push(n);
     const l = Object.entries(m).filter(([, v]) => v.length).map(([k, v]) => `${k} : ${[...new Set(v)].join(' | ')}`);
     if (contraste) for (const o of await lisible(p)) if (o.k < 4.45 && !o.inactif) l.push(`pâle : ${o.t} ${o.k}`);
     ko(l.length === 0, `${prefixe} ${n}${feuille ? ` (feuille ${feuille[0]})` : ''}${l.map((y) => '\n    ' + y).join('')}`);
   };
   vue.fichiers = f;
+  vue.feuilles = {};
+  /** Le dessin garde sa taille et sa place d'un bout à l'autre. */
+  vue.stable = () => { const t = Object.entries(vue.feuilles); ko(t.length === 1, `la feuille ne bouge pas : ${t.map(([k, v]) => `${k}${t.length > 1 ? ` (${v.slice(0, 4).join(', ')})` : ''}`).join(' ; ')}`); };
   vue.erreurs = () => { for (const e of p.err.splice(0)) console.log(`KO ${e}`); };
   return vue;
 }

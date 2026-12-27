@@ -16,6 +16,7 @@ export interface Maintien {
     onKeyUp: (e: KeyboardEvent) => void;
     onBlur: () => void;
     onContextMenu: (e: MouseEvent) => void;
+    onMouseDown: (e: MouseEvent) => void;
   };
 }
 
@@ -56,6 +57,8 @@ export function useMaintien(surOuverture?: () => void): Maintien {
         if (estTouche(e)) fermer();
       },
       onBlur: fermer,
+      // À la souris, la page garde la main : Entrée passera à la suite au lieu de rouvrir l'addition.
+      onMouseDown: (e) => e.preventDefault(),
       // L'appui long ouvrirait le menu du navigateur par-dessus la porte.
       onContextMenu: (e) => e.preventDefault(),
     },

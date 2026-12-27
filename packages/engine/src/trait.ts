@@ -26,7 +26,9 @@ export function longueur(points: readonly number[]): number {
   return l;
 }
 
-const borner = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 10_000) / 10_000;
+/** Le crayon s'arrête un peu avant le bord : un trait n'est jamais rogné, ni à l'écran ni sur l'image. */
+export const MARGE = 0.015;
+const borner = (v: number): number => Math.round(Math.min(1 - MARGE, Math.max(MARGE, v)) * 10_000) / 10_000;
 
 /** Un trait qui s'écrit point par point, et s'arrête tout seul au bout de l'encre. */
 export class Plume {

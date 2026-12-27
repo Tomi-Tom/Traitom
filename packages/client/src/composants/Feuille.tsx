@@ -272,7 +272,7 @@ export function Feuille({ traits, signeDe, nomDe, vif, main = null, enAvant = nu
       const ctx = toile?.getContext('2d');
       const { traits: l, signeDe: s } = props.current;
       if (!toile || !ctx) return;
-      const duree = Math.max(200, Math.min(cadence, 9000 / l.length));
+      const duree = Math.max(160, Math.min(cadence, 6800 / l.length));
       const el = pointe.current;
       if (i < 0 || t - debut > duree + Math.min(140, duree / 4)) {
         i += 1;

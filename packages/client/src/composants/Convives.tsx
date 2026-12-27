@@ -31,6 +31,9 @@ export interface Place {
   moi?: boolean;
 }
 
+/** Au-delà, une salière et un nombre : on compte sans plisser les yeux. */
+const SALIERES_MAX = 3;
+
 const RANGS: Record<number, readonly (readonly [number, number])[]> = {
   1: [[0.5, 0.4]],
   2: [[0.4, 0.22], [0.6, 0.7]],
@@ -59,8 +62,8 @@ export interface ConvivesProps {
   /** Ce que fait le bouton, pour qui écoute l'écran. */
   geste?: string;
   surSurvol?: ((id: number | null) => void) | undefined;
-  /** `rangee` : le téléphone pendant qu'on dessine. */
-  genre?: 'rangee' | 'grille';
+  /** `rangee` : le téléphone pendant qu'on dessine. `ronde` : assis autour, sur grand écran. */
+  genre?: 'rangee' | 'grille' | 'ronde';
 }
 
 export function Convives({ places, surChoix, choisis = [], geste = '', surSurvol, genre = 'grille' }: ConvivesProps) {
@@ -80,7 +83,7 @@ export function Convives({ places, surChoix, choisis = [], geste = '', surSurvol
               {p.coupable && <Tache />}
               {p.tour && <Cercle />}
             </span>
-            <span className="nom">
+            <span className="nom" style={{ '--l': p.nom.length } as CSSProperties}>
               <span>{p.nom}</span>
               {p.note && <small>{p.note}</small>}
             </span>
@@ -95,9 +98,14 @@ export function Convives({ places, surChoix, choisis = [], geste = '', surSurvol
             )}
             {(p.voix?.length ?? 0) > 0 && (
               <span className="voix">
-                {p.voix!.map((s, k) => (
-                  <Saliere key={k} s={s} />
-                ))}
+                {p.voix!.length > SALIERES_MAX ? (
+                  <>
+                    <Saliere s={null} />
+                    <b aria-hidden="true">{p.voix!.length}</b>
+                  </>
+                ) : (
+                  p.voix!.map((s, k) => <Saliere key={k} s={s} />)
+                )}
                 <span className="sr-only">{p.voix!.length} voix</span>
               </span>
             )}

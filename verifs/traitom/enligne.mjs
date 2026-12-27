@@ -180,6 +180,7 @@ for (const p of pages)
   }
 exige(fuites === 0, `${fuites} fuite(s) dans les messages reçus`);
 ko(true, `${lues} messages relus chez ${n} personnes : aucun secret, aucun vote avant l’heure (mots : ${Object.values(mots).map((x) => x.mot).join(', ')})`);
+for (const p of photos) p.vue.stable();
 for (const p of pages) p.vue.erreurs();
 for (const p of photos) await planche(p.vue.fichiers, `planche-enligne-${p.taille}-${n}-${p.nom}`, p.taille.endsWith('t') && !p.taille.startsWith('844') ? 844 : 560, p.taille.endsWith('t') ? 9 : 4);
 bilan();

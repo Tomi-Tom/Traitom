@@ -56,7 +56,7 @@ export function Addition({ vue, grande = false, surLu }: AdditionProps) {
         <Signe s={j.signe} />
         <span className="addition-pour">{j.nom}</span>
         <span className="addition-geste">
-          Maintiens pour lire
+          <span>Maintiens</span> <span>pour lire</span>
           {clavier && <kbd>M</kbd>}
         </span>
       </button>

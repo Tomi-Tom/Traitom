@@ -60,7 +60,7 @@ export const OPTIONS_DEPART: Options = {
   apresVote: 'fin',
   egalite: 'revote',
   ordre: 'fixe',
-  niveaux: [1, 2],
+  niveaux: [1],
   themes: [],
   manches: 3,
 };

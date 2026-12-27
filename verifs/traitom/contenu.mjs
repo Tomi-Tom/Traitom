@@ -26,7 +26,7 @@ await vue('mots-rayon', { contraste: true });
 await p.tape(p.locator('.rayon .voir').first());
 await vue('mots-extrait');
 const avant = await p.locator('.total strong').innerText();
-await p.locator('.recherche input').fill('harry');
+await p.locator('.recherche input').fill('dino');
 await vue('mots-recherche', { contraste: true });
 await p.tape(p.locator('.rayon .case').first());
 ko((await p.locator('.total strong').innerText()) !== avant, `cocher un thème change le compte (${avant} puis ${await p.locator('.total strong').innerText()})`);

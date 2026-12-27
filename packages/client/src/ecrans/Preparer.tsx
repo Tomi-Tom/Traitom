@@ -71,7 +71,7 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
           </div>
           <ol ref={liste} data-n={convives.length}>
             {convives.map((c, i) => (
-              <li key={i}>
+              <li key={i} data-long={c.nom.length > 10 || undefined}>
                 <button type="button" className="pot" onClick={() => changer(i, { signe: libre(convives, c.signe + 1) })} aria-label={`Crayon ${SIGNES[c.signe]!.nom}. En changer.`}>
                   <Signe s={c.signe} />
                 </button>

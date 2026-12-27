@@ -906,7 +906,7 @@ html[data-forme='table'] .carte-dedans {
   stroke-linecap: round;
   visibility: hidden;
 }
-.choix .pris path {
+.choix label.pris:not(.case) path {
   visibility: visible;
   animation: entourer 0.28s ease-out;
   stroke-dasharray: none;

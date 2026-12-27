@@ -317,6 +317,8 @@ export function Feuille({ traits, signeDe, nomDe, vif, main = null, enAvant = nu
       if (jusqua > avance.fait) avance = peindre(ctx, trait.points, signe(s(trait.joueur)).couleur, toile.width, { avance, jusqua, fin: jusqua === total });
       if (el && cadre.current) {
         el.style.visibility = calme ? 'hidden' : 'visible';
+        // Près du bord droit, le prénom passe de l'autre côté de la mine.
+        el.dataset.cote = trait.points[jusqua * 2 - 2]! > 0.62 ? 'gauche' : 'droite';
         el.style.transform = `translate(${trait.points[jusqua * 2 - 2]! * cadre.current.clientWidth}px, ${trait.points[jusqua * 2 - 1]! * cadre.current.clientHeight}px)`;
       }
     };

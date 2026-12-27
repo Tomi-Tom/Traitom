@@ -104,6 +104,10 @@
   padding: 0 0.5rem 0.1rem;
   font: 650 1rem/1.4 var(--main);
 }
+.pointe[data-cote='gauche'] .pointe-nom {
+  left: auto;
+  right: 0.9rem;
+}
 .feuille-legende {
   position: absolute;
   z-index: 1;

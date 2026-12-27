@@ -17,7 +17,12 @@ const suite = async () => {
   await p.waitForTimeout(clavier ? 500 : 30);
   if (clavier) await p.keyboard.press('Enter');
   else await p.tape('.mains .bouton.crayon:not(:disabled)');
-  for (let i = 0; i < 100 && (await marque()) === avant; i++) await p.waitForTimeout(50);
+  for (let i = 0; i < 50 && (await marque()) === avant; i++) await p.waitForTimeout(50);
+  if (!clavier && (await marque()) === avant && (await p.evaluate(() => !window.__ev.at(-1)?.includes('click')))) {
+    p.perdus++;
+    await p.tape('.mains .bouton.crayon:not(:disabled)');
+    for (let i = 0; i < 60 && (await marque()) === avant; i++) await p.waitForTimeout(50);
+  }
   if ((await marque()) === avant) {
     console.log(await p.constat(`${T}-${n}`));
     exige(false, `le bouton principal n’a rien fait (${avant} ; ${await p.locator('.erreur').allInnerTexts()} ; actif : ${await p.evaluate(() => document.activeElement?.className)})`);
@@ -123,6 +128,8 @@ ko(manche === (o.manches ?? 3) || o.manches === 0, `${manche} manches jouées`);
 await vue('fin', { contraste: true });
 ko(true, 'le mot n’a jamais été dans la page hors de l’addition ouverte');
 vue.stable();
+if (p.perdus) console.log(`   ${p.perdus} appui(s) avalé(s) par le navigateur, refait(s)`);
+ko(p.perdus <= 2, 'les boutons répondent');
 vue.erreurs();
 await planche(vue.fichiers, `planche-local-${T}-${n}`, T.endsWith('t') && !T.startsWith('844') ? 844 : 560, T.endsWith('t') && !T.startsWith('844') ? 9 : 4);
 bilan();

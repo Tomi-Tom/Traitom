@@ -12,7 +12,7 @@ import { enregistrerDessin } from '../lib/image.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
 import { useDepouillement } from '../lib/scene.js';
 import { sons } from '../lib/sons.js';
-import { liste, nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
+import { ampleur, liste, nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
 import type { TraitVif } from '../lib/vif.js';
 import { garderDessin } from '../lib/galerie.js';
 import { Addition } from './Addition.js';
@@ -215,7 +215,7 @@ export function Table(props: TableProps) {
   );
   const attendu = vue.aQui ?? moi;
   const court = useCourt();
-  const enTrois = forme !== 'table' && (court || forme === 'couche' || places.length > 6 || phase === 'bilan');
+  const enTrois = forme !== 'table' && (court || places.length > 6 || phase === 'bilan');
   // Une étape neuve se lit depuis le haut : le dessin d'abord.
   const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -233,7 +233,7 @@ export function Table(props: TableProps) {
   );
 
   return (
-    <div className={`table ${enTrois ? 'trois' : ''}`} ref={page} data-phase={phase} data-garde={garde || undefined} data-leve={leve || undefined} data-forme={forme} data-gens={places.length > 6 ? 'beaucoup' : 'peu'} style={{ '--par-deux': Math.ceil(places.length / 2), '--par-trois': Math.ceil(places.length / 3) } as CSSProperties}>
+    <div className={`table ${enTrois ? 'trois' : ''}`} ref={page} data-phase={phase} data-garde={garde || undefined} data-leve={leve || undefined} data-forme={forme} data-gens={places.length > 6 ? 'beaucoup' : 'peu'} style={{ '--par-deux': Math.ceil(places.length / 2), '--par-trois': Math.ceil(places.length / 3), '--file': Math.max(4, Math.ceil(places.length / 2)) } as CSSProperties}>
       <Decor />
       <header className="barre">
         <button type="button" className="rond" onClick={props.surMenu} aria-label="Menu">
@@ -242,10 +242,8 @@ export function Table(props: TableProps) {
           </svg>
         </button>
         <div className="consigne" role="status" aria-live="polite">
-          <h1>
-            {dit.signe !== undefined && <Signe s={dit.signe} />}{' '}
-            <span>{typo(dit.titre)}</span>
-          </h1>
+          {dit.signe !== undefined && <Signe s={dit.signe} />}
+          <h1>{typo(dit.titre)}</h1>
           <p>{typo(dit.detail)}</p>
         </div>
         <div className="barre-fin">
@@ -286,7 +284,7 @@ export function Table(props: TableProps) {
           <>
             <div className="mot-revele">
               <p>Le mot</p>
-              <strong data-long={vue.bilan.mot.length > 13 || undefined}>{vue.bilan.mot}</strong>
+              <strong data-ampleur={ampleur(vue.bilan.mot)}>{vue.bilan.mot}</strong>
               {vue.chances
                 .filter((c) => c.texte !== null)
                 .map((c) => (
@@ -419,7 +417,7 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       const combien = nb !== null && nb > 1 ? `${nb} traîtres : ` : '';
       if (c.garde) return { titre: `Passe l’appareil à ${nom(moi)}`, detail: 'Son vote est secret.', ...signe(moi) };
       if (c.peutVoter) {
-        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! C’est ${liste(vue.candidats.map(nom), 'ou')}.` : combien ? `${combien}pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'}.` : 'Pose ta salière devant quelqu’un.';
+        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! C’est ${liste(vue.candidats.map(nom), 'ou')}.` : combien ? `${combien}pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'}.` : 'Pose-lui ta salière.';
         return { titre: partage ? `${nom(moi)}, qui est le traître ?` : 'Qui n’avait pas le mot ?', detail: qui, ...signe(moi) };
       }
       return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };

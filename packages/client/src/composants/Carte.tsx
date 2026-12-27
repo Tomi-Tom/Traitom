@@ -5,7 +5,7 @@
 import { MANCHES_POSSIBLES, imposteursMax, type Options } from '@traitom/engine';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { typo } from '../lib/textes.js';
+import { liste, typo } from '../lib/textes.js';
 import { Case, Choix } from './Choix.js';
 
 const ENCRES = { libre: 'libre', moyenne: 'moyenne', courte: 'courte' } as const;
@@ -70,7 +70,7 @@ export function Carte({ options: o, surOptions, joueurs, surMots, lecture = fals
         />
         <Choix {...c} titre="Temps par ligne" valeur={o.temps} surChoix={(temps) => mettre({ temps })} choix={[{ v: 0 as Options['temps'], nom: 'libre' }, ...([15, 30, 60] as const).map((v) => ({ v: v as Options['temps'], nom: `${v} s`, lu: `${v} secondes` }))]} />
 
-        <Groupe titre="Les mots" resume={`${mots === null ? '' : `${mots.toLocaleString('fr-FR')} mots, `}${o.niveaux.map((n) => NIVEAUX[n - 1]).join(' et ')}${o.themes.length ? `, ${o.themes.length} thème${o.themes.length > 1 ? 's' : ''}` : ''}`}>
+        <Groupe titre="Les mots" resume={`${mots === null ? '' : `${mots.toLocaleString('fr-FR')} mots, `}${liste(o.niveaux.map((n) => NIVEAUX[n - 1]!))}${o.themes.length ? `, ${o.themes.length} thème${o.themes.length > 1 ? 's' : ''}` : ''}`}>
           <fieldset className="choix" disabled={lecture}>
             <legend>À dessiner</legend>
             {([1, 2, 3] as const).map((n) => (

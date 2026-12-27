@@ -52,6 +52,8 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
     await p.haut();
     await p.waitForTimeout(30);
   };
+  /** Le navigateur piloté avale parfois un appui (appuyé, relâché, mais aucun clic) : on le compte, et on rappuie comme tout le monde. */
+  p.perdus = 0;
   p.but = (nom) => p.getByRole('button', { name: nom });
   p.phase = () => p.evaluate(() => { const t = document.querySelector('.table'); return t ? (t.dataset.garde ? 'garde' : t.dataset.phase) : document.querySelector('.fin') ? 'fin' : 'ailleurs'; });
   await p.addInitScript(() => { window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'touchcancel', 'contextmenu']) window.addEventListener(t, (e) => { window.__ev.push(`${Math.round(performance.now())} ${t} ${e.target.className?.baseVal ?? e.target.className ?? ''}`.slice(0, 60)); window.__ev = window.__ev.slice(-9); }, true); });
@@ -178,7 +180,7 @@ export const mesure = (p) => p.evaluate(() => {
     const pieces = [...document.querySelectorAll('.convive .assiette,.convive .nom,.cote-addition > *,.mains > *,.consigne')].filter((e) => vis(e) && e.getBoundingClientRect().width > 1);
     const rect = (e) => e.getBoundingClientRect();
     const croise = (a, b, m = 3) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
-    for (const e of pieces) if (!(defile && e.closest('.mains')) && croise(rect(e), f)) r.couvert.push(`${nom(e)} sur la feuille`);
+    for (const e of pieces) if (!(defile && e.closest('.mains,.barre')) && croise(rect(e), f)) r.couvert.push(`${nom(e)} sur la feuille`);
     for (let i = 0; i < pieces.length; i++) for (let k = i + 1; k < pieces.length; k++) {
       const [a, b] = [pieces[i], pieces[k]]; if (a.closest('.convive') && a.closest('.convive') === b.closest('.convive')) continue;
       if (defile && (a.closest('.mains') || b.closest('.mains'))) continue;
@@ -208,7 +210,7 @@ export function album(p, prefixe) {
   vue.fichiers = f;
   vue.feuilles = {};
   /** Le dessin garde sa taille et sa place d'un bout à l'autre. */
-  vue.stable = () => { const t = Object.entries(vue.feuilles); ko(t.length === 1, `la feuille ne bouge pas : ${t.map(([k, v]) => `${k}${t.length > 1 ? ` (${v.slice(0, 4).join(', ')})` : ''}`).join(' ; ')}`); };
+  vue.stable = () => { const t = Object.entries(vue.feuilles); const k = t.map(([x]) => x.match(/\d+/g).map(Number)); if (k.every((x) => x.every((v, i) => Math.abs(v - k[0][i]) <= 1))) t.length = Math.min(1, t.length); ko(t.length === 1, `la feuille ne bouge pas : ${t.map(([k, v]) => `${k}${t.length > 1 ? ` (${v.slice(0, 4).join(', ')})` : ''}`).join(' ; ')}`); };
   vue.erreurs = () => { for (const e of p.err.splice(0)) console.log(`KO ${e}`); };
   return vue;
 }

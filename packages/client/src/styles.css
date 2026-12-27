@@ -147,6 +147,9 @@ html[data-forme='table'] .verre {
   text-align: center;
   max-width: 100%;
 }
+.bouton-texte {
+  text-wrap: balance;
+}
 .bouton-corps {
   display: flex;
   align-items: center;
@@ -522,7 +525,7 @@ html[data-forme='table'] .menu-accueil section > .bouton {
 html[data-forme='table'] .seuil main {
   align-content: center;
 }
-.seuil .papier {
+.seuil .papier:not(.bouton) {
   width: min(100%, 30rem);
   padding: 1.5rem 1.4rem 1.6rem;
   display: grid;
@@ -887,7 +890,7 @@ html[data-forme='table'] .carte-dedans {
   opacity: 0;
   cursor: inherit;
 }
-.choix label svg {
+.choix label:not(.case) svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -895,7 +898,7 @@ html[data-forme='table'] .carte-dedans {
   overflow: visible;
   pointer-events: none;
 }
-.choix label path {
+.choix label:not(.case) path {
   fill: none;
   stroke: #dc2f1f;
   stroke-width: 3;

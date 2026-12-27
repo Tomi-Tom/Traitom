@@ -85,6 +85,7 @@ for (let garde = 0; garde < 500; garde++) {
       ko(etat(temoin).membres.find((m) => m.nom === a.nom).connecte === false, `les autres voient que ${a.nom} a disparu`);
       await temoin.vue('absent');
       await a.goto(ADRESSE);
+      a.cdp = await a.context().newCDPSession(a);
       await a.waitForSelector('.table', { timeout: 15000 });
       await a.waitForFunction(() => document.querySelector('.feuille-prise[data-peut]'), null, { timeout: 15000 });
       await tracer(a, ligne(k));

@@ -38,7 +38,10 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
     setOptions(o);
     ecrireOptions(o);
   };
-  const changer = (i: number, p: Partial<Convive>) => setConvives((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
+  const changer = (i: number, p: Partial<Convive>) => {
+    setErreur(null);
+    setConvives((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
+  };
   const vers = (i: number) => window.setTimeout(() => liste.current?.querySelectorAll('input')[i]?.focus(), 0);
   const ajouter = () => {
     setConvives((l) => (l.length < JOUEURS_MAX ? [...l, { nom: '', signe: libre(l) }] : l));

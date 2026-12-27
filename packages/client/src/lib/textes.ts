@@ -10,6 +10,12 @@ export const de = (nom: string): string => (/^[aeiouhy]/i.test(nom.normalize('NF
 export const liste = (noms: readonly string[], mot = 'et'): string =>
   noms.length <= 1 ? (noms[0] ?? '') : `${noms.slice(0, -1).join(', ')} ${mot} ${noms.at(-1)!}`;
 
+/** Un mot ne se coupe jamais au milieu : plus son plus long morceau est long, plus il est écrit petit. */
+export const ampleur = (mot: string): 'court' | 'moyen' | 'long' => {
+  const bout = Math.max(...mot.split(/[ -]/).map((m) => m.length));
+  return bout > 11 ? 'long' : bout > 8 || mot.length > 13 ? 'moyen' : 'court';
+};
+
 export const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 export const nomDe = (v: VuePartie, id: number): string => v.joueurs.find((j) => j.id === id)?.nom ?? '…';

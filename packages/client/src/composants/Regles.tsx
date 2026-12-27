@@ -14,7 +14,7 @@ export function Regles({ surFermer }: { surFermer: () => void }) {
     >
       <div className="regles">
         <p>
-          Tout le monde reçoit le même mot, écrit sur son addition. <strong>Sauf le traître : la sienne est vide.</strong>
+          Tout le monde reçoit le même mot, écrit sur son addition. <strong>Sauf le traître : sur la sienne, pas de mot.</strong>
         </p>
         <ol>
           <li>

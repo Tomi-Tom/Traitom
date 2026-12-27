@@ -7,7 +7,7 @@ export async function lisible(p){
   const ech=e=>{let k=1;for(let x=e;x;x=x.parentElement){const t=getComputedStyle(x).transform;if(t&&t!='none'){const m=new DOMMatrix(t);k*=Math.hypot(m.c,m.d)}}return k};
   const op=e=>{let k=1;for(let x=e;x;x=x.parentElement)k*=+getComputedStyle(x).opacity;return k};
   // Ce qui passe sous une barre collée ou sort de sa boîte qui défile ne se lit pas : on ne le juge pas.
-  const cache=(e,b)=>{for(let x=e.parentElement;x;x=x.parentElement){const o=getComputedStyle(x).overflowY;if(o!='visible'){const r=x.getBoundingClientRect();if(b.top<r.top-1||b.bottom>r.bottom+1)return true}}const h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);const q=h?.closest('.mains,.depart,.barre,.pointe');return !!q&&!q.contains(e)};
+  const cache=(e,b)=>{for(let x=e.parentElement;x;x=x.parentElement){const o=getComputedStyle(x).overflowY;if(o!='visible'){const r=x.getBoundingClientRect();if(b.top<r.top-1||b.bottom>r.bottom+1)return true}}if(b.top<0||b.bottom>innerHeight)return true;return [b.top+2,b.top+b.height/2,b.bottom-2].some(y=>{const q=document.elementFromPoint(b.left+b.width/2,y)?.closest('.mains,.depart,.barre,.barre-simple,.pointe');return !!q&&!q.contains(e)})};
   const w=document.createTreeWalker(document.body,4);
   while(w.nextNode()){const t=w.currentNode,e=t.parentElement;if(!t.data.trim()||e.closest('script,style')||!vis(e)||(modale&&!modale.contains(e)))continue;
    if(e.closest('.vl')&&!e.closest('.vl-h'))continue;

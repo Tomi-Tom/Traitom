@@ -9,7 +9,7 @@ import { useClavier } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
 import { useToucheMaintenue } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
-import { nomsDe, typo } from '../lib/textes.js';
+import { ampleur, nomsDe, typo } from '../lib/textes.js';
 import { Signe } from './Signe.js';
 
 export interface AdditionProps {
@@ -44,7 +44,7 @@ export function Addition({ vue, grande = false, surLu }: AdditionProps) {
             </>
           ) : (
             <>
-              <p className="addition-mot" data-long={(moi.mot?.length ?? 0) > 13 || undefined}>
+              <p className="addition-mot" data-ampleur={ampleur(moi.mot ?? '')}>
                 {moi.mot}
               </p>
               <p className="addition-note">{typo(`Thème : ${moi.theme ?? ''}. Reste discret.`)}</p>

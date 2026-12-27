@@ -1,6 +1,13 @@
 // jsdom ne sait pas peindre : la toile rend « rien », comme un navigateur sans canvas.
 HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement['getContext'];
 
+// Ni prévenir quand une boîte change de taille.
+window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // jsdom n'a pas de pointeur : un clic de souris, avec ce que le jeu lit en plus.
 if (typeof window.PointerEvent === 'undefined') {
   class Pointeur extends MouseEvent {

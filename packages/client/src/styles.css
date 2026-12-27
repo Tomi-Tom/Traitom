@@ -1336,7 +1336,33 @@ html[data-forme='table'] .grande-addition h1 {
   font-size: 2.6rem;
 }
 html[data-forme='table'] .fin .depart {
-  width: 21rem;
+  width: 27rem;
+  grid-template-columns: 1fr 1fr;
+}
+html[data-forme='table'] .fin .depart > :first-child {
+  grid-column: 1 / -1;
+}
+/* Une grande tablée : l'addition se resserre pour que les boutons restent à l'écran. */
+html[data-forme='table'] .grande-addition[data-long] {
+  padding: 1.3rem 2rem 1.8rem;
+}
+html[data-forme='table'] .grande-addition[data-long] h1 {
+  font-size: 2.2rem;
+}
+html[data-forme='table'] .grande-addition[data-long] ol {
+  margin: 0.6rem 0;
+  padding: 0.25rem 0;
+}
+html[data-forme='table'] .grande-addition[data-long] li {
+  min-height: 2.15rem;
+}
+html[data-forme='table'] .grande-addition[data-long] .premier {
+  font-size: 1.4rem;
+}
+@media (max-width: 1599px) {
+  html[data-forme='table'] .fin .verre {
+    display: none;
+  }
 }
 
 /* Sur grand écran, on lit de plus loin : rien d'utile sous 1,125 fois le texte de base. */

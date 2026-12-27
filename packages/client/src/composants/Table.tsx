@@ -12,7 +12,7 @@ import { enregistrerDessin } from '../lib/image.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
 import { useDepouillement } from '../lib/scene.js';
 import { sons } from '../lib/sons.js';
-import { ampleur, liste, nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
+import { ampleur, liste, morceau, nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
 import type { TraitVif } from '../lib/vif.js';
 import { garderDessin } from '../lib/galerie.js';
 import { Addition } from './Addition.js';
@@ -21,6 +21,7 @@ import { Convives, type Place } from './Convives.js';
 import { Crayon } from './Crayon.js';
 import { Decor } from './Decor.js';
 import { Feuille } from './Feuille.js';
+import { Feuillet } from './Feuillet.js';
 import { Signe } from './Signe.js';
 
 export type ActionTable = Exclude<Action, { t: 'poser' }>;
@@ -84,12 +85,14 @@ export function Table(props: TableProps) {
   const [survole, setSurvole] = useState<number | null>(null);
   const [rejeu, setRejeu] = useState(0);
   const [note, setNote] = useState<string | null>(null);
+  const [recompte, setRecompte] = useState(false);
   useEffect(() => {
     setChoix([]);
     setLu(false);
     setRegarde(null);
     setSurvole(null);
     setNote(null);
+    setRecompte(false);
     if (phase !== 'dessin' || vif.de !== vue.aQui) vif.effacer();
   }, [etape]);
 
@@ -161,7 +164,7 @@ export function Table(props: TableProps) {
   else if (leve) entree = poser;
   else if (peutVoter && choix.length === aDesigner) entree = voter;
   else if (phase === 'bilan' && props.hote) entree = props.surSuite;
-  useRaccourcis(clavier && !bloque, { Enter: entree, z: leve ? refaire : null }, etape + String(leve) + String(garde) + String(scene.fini));
+  useRaccourcis(clavier && !bloque && !recompte, { Enter: entree, z: leve ? refaire : null }, etape + String(leve) + String(garde) + String(scene.fini));
 
   // ─── Les places ───
   const enAvant = phase === 'dessin' && vue.aQui === moi ? null : (survole ?? regarde);
@@ -214,6 +217,7 @@ export function Table(props: TableProps) {
     [dessine, moi, bloque, signeDe, vue.options.encre, props.decale, props.surTrace],
   );
   const attendu = vue.aQui ?? moi;
+  const rates = phase === 'bilan' ? vue.chances.filter((c) => c.texte && !c.juste) : [];
   const court = useCourt();
   const enTrois = forme !== 'table' && (court || places.length > 6 || phase === 'bilan');
   // Une étape neuve se lit depuis le haut : le dessin d'abord.
@@ -284,14 +288,12 @@ export function Table(props: TableProps) {
           <>
             <div className="mot-revele">
               <p>Le mot</p>
-              <strong data-ampleur={ampleur(vue.bilan.mot)}>{vue.bilan.mot}</strong>
-              {vue.chances
-                .filter((c) => c.texte !== null)
-                .map((c) => (
-                  <p key={c.joueur} className="essai">
-                    {typo(c.texte ? `${nomDe(vue, c.joueur)} a dit « ${c.texte} »${c.juste ? ' : juste !' : '.'}` : `${nomDe(vue, c.joueur)} n’a rien proposé.`)}
-                  </p>
-                ))}
+              <strong data-ampleur={ampleur(vue.bilan.mot)} style={{ '--l': morceau(vue.bilan.mot) } as CSSProperties}>{vue.bilan.mot}</strong>
+              {essais(vue).map((e) => (
+                <p key={e} className="essai">
+                  {typo(e)}
+                </p>
+              ))}
             </div>
             {forme !== 'table' && <div className="souvenirs">{souvenirs}</div>}
           </>
@@ -342,14 +344,16 @@ export function Table(props: TableProps) {
             )}
             <div className="petits">
               {forme === 'table' && souvenirs}
-              {props.hote &&
-                vue.chances
-                  .filter((c) => c.texte && !c.juste)
-                  .map((c) => (
-                    <Bouton key={c.joueur} genre="papier" onClick={() => jouer({ t: 'accorder', joueur: c.joueur })}>
-                      {typo(`Compter « ${c.texte} » juste`)}
-                    </Bouton>
-                  ))}
+              {props.hote && rates.length === 1 && (
+                <Bouton genre="papier" onClick={() => jouer({ t: 'accorder', joueur: rates[0]!.joueur })}>
+                  {typo(`Compter « ${rates[0]!.texte} » juste`)}
+                </Bouton>
+              )}
+              {props.hote && rates.length > 1 && (
+                <Bouton genre="papier" onClick={() => setRecompte(true)}>
+                  Compter un mot juste
+                </Bouton>
+              )}
               {props.hote && vue.options.manches === 0 && (
                 <Bouton genre="papier" onClick={props.surFinir}>
                   Finir la partie
@@ -369,8 +373,34 @@ export function Table(props: TableProps) {
           </Bouton>
         )}
       </div>
+      {recompte && rates.length > 0 && (
+        <Feuillet titre="Quel mot compter juste ?" surFermer={() => setRecompte(false)}>
+          <p>{typo(`Le mot était « ${vue.bilan?.mot ?? ''} ».`)}</p>
+          <div className="recompte">
+            {rates.map((c) => (
+              <Bouton key={c.joueur} genre="papier" onClick={() => {
+                  jouer({ t: 'accorder', joueur: c.joueur });
+                  setRecompte(false);
+                }}>
+                {typo(`${nommer(c.joueur)} : « ${c.texte} »`)}
+              </Bouton>
+            ))}
+          </div>
+        </Feuillet>
+      )}
     </div>
   );
+}
+
+/** Ce que les traîtres ont proposé, une phrase par mot. Le mot trouvé est déjà dans la barre. */
+function essais(vue: VuePartie): string[] {
+  const parMot = new Map<string, number[]>();
+  const trouve = vue.chances.find((c) => c.juste);
+  for (const c of vue.chances) {
+    if (c.texte === null || c === trouve) continue;
+    parMot.set(c.texte, [...(parMot.get(c.texte) ?? []), c.joueur]);
+  }
+  return [...parMot].map(([texte, qui]) => (texte ? `${nomsDe(vue, qui)} ${qui.length > 1 ? 'ont' : 'a'} dit « ${texte} ».` : `${nomsDe(vue, qui)} ${qui.length > 1 ? 'n’ont' : 'n’a'} rien proposé.`));
 }
 
 function suiteLecture(vue: VuePartie, partage: boolean): string {
@@ -390,53 +420,55 @@ interface Contexte {
   lu: boolean;
 }
 
-/** Qui fait quoi maintenant : la phrase en haut de l'écran. */
+/** Qui fait quoi maintenant : la phrase en haut de l'écran. Trois lignes au plus à 320 de large, sinon la barre pousse le dessin. */
 function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { titre: string; detail: string; signe?: number } {
   const moi = vue.moi?.id ?? null;
   const nom = (id: number | null) => (id === null ? '…' : nomDe(vue, id));
   const signe = (id: number | null) => (id === null ? {} : { signe: vue.joueurs.find((j) => j.id === id)?.signe ?? 0 });
   const nb = vue.nbImposteurs;
+  const attente = vue.attendus.length > 3 ? `On attend encore ${vue.attendus.length} personnes.` : `On attend ${nomsDe(vue, vue.attendus)}.`;
   const ligne = vue.tour > vue.options.lignes ? 'Une ligne de plus.' : `Ligne ${vue.tour} sur ${vue.options.lignes}.`;
   switch (phase) {
     case 'distribution': {
       if (moi === null) return { titre: 'La manche a commencé', detail: 'Tu joues à la prochaine.' };
-      if (c.dejaLu) return { titre: 'Garde ton mot pour toi', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };
-      if (partage) return { titre: `À ${nom(moi)} de lire`, detail: c.lu ? 'Tu peux relire, puis passe l’appareil.' : 'Les autres regardent ailleurs.', ...signe(moi) };
-      return { titre: `${nom(moi)}, lis ton addition`, detail: c.lu ? 'Tu pourras la relire quand tu veux.' : 'Cache ton écran aux voisins.', ...signe(moi) };
+      if (c.dejaLu) return { titre: 'Garde ton mot pour toi', detail: attente };
+      if (partage) return { titre: `À ${nom(moi)} de lire`, detail: c.lu ? 'Puis passe l’appareil.' : 'Sans montrer aux autres.', ...signe(moi) };
+      return { titre: `${nom(moi)}, lis ton addition`, detail: c.lu ? 'À relire quand tu veux.' : 'Cache bien ton écran.', ...signe(moi) };
     }
     case 'dessin': {
       const q = vue.aQui;
-      if (c.garde) return { titre: `Passe l’appareil à ${nom(q)}`, detail: `${vue.options.temps} secondes pour une ligne.`, ...signe(q) };
+      if (c.garde) return { titre: `Passe l’appareil à ${nom(q)}`, detail: `${vue.options.temps} secondes par ligne.`, ...signe(q) };
       if (q === moi) {
         if (c.leve) return { titre: 'On la garde ?', detail: 'Pose-la, ou refais-la.', ...signe(q) };
-        return { titre: partage ? `À ${nom(q)} de tracer` : `À toi, ${nom(q)}`, detail: ligne.replace(/\.$/, ', d’un seul geste.'), ...signe(q) };
+        return { titre: partage ? `À ${nom(q)} de tracer` : `À toi, ${nom(q)}`, detail: ligne, ...signe(q) };
       }
       return { titre: `${nom(q)} trace sa ligne`, detail: ligne, ...signe(q) };
     }
     case 'vote': {
-      const combien = nb !== null && nb > 1 ? `${nb} traîtres : ` : '';
       if (c.garde) return { titre: `Passe l’appareil à ${nom(moi)}`, detail: 'Son vote est secret.', ...signe(moi) };
       if (c.peutVoter) {
-        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! C’est ${liste(vue.candidats.map(nom), 'ou')}.` : combien ? `${combien}pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'}.` : 'Pose-lui ta salière.';
-        return { titre: partage ? `${nom(moi)}, qui est le traître ?` : 'Qui n’avait pas le mot ?', detail: qui, ...signe(moi) };
+        const pose = c.aDesigner > 1 ? `Pose tes ${c.aDesigner} salières.` : 'Pose ta salière.';
+        if (vue.revote) return { titre: partage ? `Égalité ! ${nom(moi)}, revote` : 'Égalité ! On revote', detail: vue.candidats.length > 2 ? pose : `${liste(vue.candidats.map(nom), 'ou')} ?`, ...signe(moi) };
+        const qui = nb !== null && nb > 1 ? `qui sont les ${nb} traîtres ?` : 'qui est le traître ?';
+        return { titre: partage ? `${nom(moi)}, ${qui}` : `Q${qui.slice(1)}`, detail: pose, ...signe(moi) };
       }
-      return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };
+      return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: attente };
     }
     case 'depouillement': {
       const s = c.scrutin!;
       if (!c.scene.accuse) return { titre: 'On compte les salières', detail: '' };
-      if (s.suite === 'revote') return { titre: s.egalite.length > 2 ? 'Égalité !' : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On revote, entre eux seulement.' };
+      if (s.suite === 'revote') return { titre: s.egalite.length > 2 ? 'Égalité !' : `Égalité : ${nomsDe(vue, s.egalite)}`, detail: 'On revote entre eux.' };
       if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? (s.egalite.length > 2 ? `Égalité à ${s.egalite.length}.` : `Égalité entre ${nomsDe(vue, s.egalite)}.`) : 'Aucune salière sur la table.' };
       if (!c.scene.fini) return { titre: `La table accuse ${nomsDe(vue, s.accuses)}`, detail: 'Et…' };
       const innocents = s.accuses.filter((id) => !s.coupables.includes(id));
       const k = s.coupables.length;
-      const titre = k > 2 ? `${k} traîtres démasqués !` : k > 0 ? `${nomsDe(vue, s.coupables)} ${k > 1 ? 'n’avaient' : 'n’avait'} pas le mot !` : innocents.length > 2 ? 'Raté : ils avaient le mot' : `Raté : ${nomsDe(vue, innocents)} ${innocents.length > 1 ? 'avaient' : 'avait'} le mot`;
+      const titre = k > 1 ? `${k} traîtres démasqués !` : k > 0 ? `${nomsDe(vue, s.coupables)} n’avait pas le mot !` : innocents.length > 1 ? 'Raté : ils avaient le mot' : `Raté : ${nomsDe(vue, innocents)} avait le mot`;
       const suite = s.suite === 'tour' ? 'Encore une ligne chacun.' : s.suite === 'chance' ? 'Reste à deviner le mot.' : '';
       return { titre, detail: `${k && innocents.length ? (innocents.length > 1 ? 'Pas les autres. ' : `${nom(innocents[0]!)}, si. `) : ''}${suite}` };
     }
     case 'chance':
       return vue.aQui === moi
-        ? { titre: `${nom(moi)}, c’était quoi, le mot ?`, detail: 'Un seul essai.', ...signe(moi) }
+        ? { titre: partage ? `À ${nom(moi)} de deviner` : `${nom(moi)}, devine le mot`, detail: 'Un seul essai.', ...signe(moi) }
         : { titre: `${nom(vue.aQui)} cherche le mot`, detail: 'Ne soufflez rien.', ...signe(vue.aQui) };
     default: {
       const b = vue.bilan!;
@@ -445,9 +477,9 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       if (b.gagnant === 'personne') return { titre: 'Manche arrêtée', detail: `Quelqu’un a quitté la table. ${plusieurs ? 'Les traîtres étaient' : 'Le traître était'} ${traitres}.` };
       const trouve = vue.chances.find((x) => x.juste);
       if (trouve) return { titre: `${nom(trouve.joueur)} a trouvé le mot !`, detail: 'Démasqué, mais pas battu.', ...signe(trouve.joueur) };
-      if (b.gagnant === 'table') return { titre: 'La table gagne !', detail: `${traitres} ${plusieurs ? 'n’avaient' : 'n’avait'} pas le mot.` };
+      if (b.gagnant === 'table') return { titre: 'La table gagne !', detail: b.imposteurs.length > 2 ? `${b.imposteurs.length} traîtres démasqués.` : `${traitres} ${plusieurs ? 'n’avaient' : 'n’avait'} pas le mot.` };
       const libres = b.imposteurs.filter((id) => !vue.demasques.includes(id));
-      return { titre: libres.length > 2 ? `${libres.length} traîtres s’en sortent !` : `${nomsDe(vue, libres)} ${libres.length > 1 ? 's’en sortent' : 's’en sort'} !`, detail: libres.length > 1 ? 'Ils n’avaient pas le mot.' : 'Sans avoir le mot.' };
+      return { titre: libres.length > 1 ? `${libres.length} traîtres s’en sortent !` : `${nomsDe(vue, libres)} s’en sort !`, detail: libres.length > 1 ? 'Ils n’avaient pas le mot.' : 'Sans avoir le mot.' };
     }
   }
 }
@@ -490,7 +522,7 @@ function Etui({ vue, vif, leve, aMoi, signe: s, poser, refaire, bloque, clavier 
             ? 'Il s’use en traçant.'
             : clavier
               ? 'Clique et garde appuyé.'
-              : 'Trace au doigt.'
+              : 'Trace d’un seul geste.'
           : typo('Regarde bien.')}
       </p>
     </div>

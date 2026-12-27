@@ -10,9 +10,12 @@ export const de = (nom: string): string => (/^[aeiouhy]/i.test(nom.normalize('NF
 export const liste = (noms: readonly string[], mot = 'et'): string =>
   noms.length <= 1 ? (noms[0] ?? '') : `${noms.slice(0, -1).join(', ')} ${mot} ${noms.at(-1)!}`;
 
+/** Le plus long morceau d'un mot, en lettres : c'est lui qui décide de la taille. */
+export const morceau = (mot: string): number => Math.max(...mot.split(/[ -]/).map((m) => m.length));
+
 /** Un mot ne se coupe jamais au milieu : plus son plus long morceau est long, plus il est écrit petit. */
 export const ampleur = (mot: string): 'court' | 'moyen' | 'long' => {
-  const bout = Math.max(...mot.split(/[ -]/).map((m) => m.length));
+  const bout = morceau(mot);
   return bout > 11 ? 'long' : bout > 8 || mot.length > 13 ? 'moyen' : 'court';
 };
 

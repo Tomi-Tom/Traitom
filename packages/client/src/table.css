@@ -434,15 +434,17 @@
   line-height: 1.2;
 }
 .mot-revele strong {
+  --t: 1.9rem;
   display: block;
   font: 800 1.9rem/1.08 var(--main);
+  font-size: min(var(--t), max(14px, calc((100vw - 13rem) / (var(--l) * 0.62))));
   overflow-wrap: anywhere;
 }
 .mot-revele strong[data-ampleur='moyen'] {
-  font-size: 1.45rem;
+  --t: 1.45rem;
 }
 .mot-revele strong[data-ampleur='long'] {
-  font-size: 1.15rem;
+  --t: 1.15rem;
 }
 
 .tentative {
@@ -600,7 +602,14 @@
   display: grid;
   grid-template-columns: repeat(var(--file), minmax(0, 1fr));
   gap: 0.6rem 0.1rem;
-  justify-items: center;
+}
+.convives.rangee[data-serre] .convive {
+  max-width: none;
+}
+.recompte {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
 }
 .convives.rangee .place:is(button) {
   min-height: 2.75rem;
@@ -793,7 +802,29 @@
     display: block;
   }
 }
+/* Une tablette debout a de la hauteur : au bilan, tout tient sous la feuille sans défiler. */
+@media (min-height: 1000px) and (orientation: portrait) {
+  .table {
+    --mains: 9.5rem;
+  }
+}
 @media (max-width: 380px) {
+  .barre-fin:empty {
+    min-width: 0;
+  }
+  .tentative {
+    inset-inline: 1%;
+    padding-inline: 0.8rem;
+  }
+  .tentative .bouton-corps {
+    white-space: nowrap;
+  }
+  .tentative .deux .bouton .bouton-corps {
+    padding-inline: 0.5rem;
+  }
+  .tentative .deux .bouton.crayon .bouton-corps {
+    padding-inline: 1.2rem 1.7rem;
+  }
   .deux .bouton-corps,
   .table .petits .bouton-corps {
     padding-inline: 0.7rem;
@@ -832,6 +863,16 @@
 .table[data-forme='couche'][data-gens='beaucoup'],
 .table[data-forme='couche'][data-phase='bilan'] {
   --par-rang: 4;
+}
+/* Le mot et « Le mot » sur la même ligne : les douze convives tiennent dessous. */
+.table[data-forme='couche'] .mot-revele {
+  padding: 0.25rem 0.9rem 0.65rem;
+}
+.table[data-forme='couche'] .mot-revele :is(p:first-child, strong) {
+  display: inline;
+}
+.table[data-forme='couche'] .mot-revele p:first-child {
+  margin-right: 0.5rem;
 }
 .table[data-forme='couche'] .souvenirs {
   grid-auto-flow: column;

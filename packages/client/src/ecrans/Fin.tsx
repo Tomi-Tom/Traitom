@@ -26,7 +26,7 @@ export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandea
       </header>
       {bandeau}
       <main>
-        <section className="grande-addition papier">
+        <section className="grande-addition papier" data-long={rang.length > 8 || undefined}>
           <h1>{typo(haut === bas ? 'Tout le monde à égalité !' : tuGagnes ? 'Tu gagnes !' : gagnants.length > 3 ? `${gagnants.length} gagnants !` : `${liste(gagnants.map((j) => j.nom))} ${gagnants.length > 1 ? 'gagnent' : 'gagne'} !`)}</h1>
           <p className="aide">
             {vue.manche} manche{vue.manche > 1 ? 's' : ''}, {vue.joueurs.length} convives

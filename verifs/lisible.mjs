@@ -2,7 +2,7 @@
 import sharp from 'sharp';
 export async function lisible(p){
  const l=await p.evaluate(()=>{const out=[];const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});const RGB=c=>{cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${d[3]/255})`};
-  const vis=e=>{for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility=='hidden'||s.display=='none'||+s.opacity<0.05)return false;if(s.clipPath=='inset(50%)')return false}return !e.closest('.sr-only,.arcade-sr,[inert]')};
+  const vis=e=>{if(e.checkVisibility&&!e.checkVisibility())return false;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility=='hidden'||s.display=='none'||+s.opacity<0.05)return false;if(s.clipPath=='inset(50%)')return false}return !e.closest('.sr-only,.arcade-sr,[inert]')};
   const modale=[...document.querySelectorAll('[role=dialog]')].filter(vis).pop();
   const ech=e=>{let k=1;for(let x=e;x;x=x.parentElement){const t=getComputedStyle(x).transform;if(t&&t!='none'){const m=new DOMMatrix(t);k*=Math.hypot(m.c,m.d)}}return k};
   const op=e=>{let k=1;for(let x=e;x;x=x.parentElement)k*=+getComputedStyle(x).opacity;return k};

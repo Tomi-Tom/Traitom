@@ -151,6 +151,18 @@ for (let garde = 0; garde < 500; garde++) {
     const dessins = pages.map((p) => { let l = []; for (const m of p.trames) if (m.startsWith('{"t":"dessin"')) l = JSON.parse(m).traits; else if (m.startsWith('{"t":"pose"')) l.push(JSON.parse(m).trait); return JSON.stringify(l); });
     ko(new Set(dessins).size === 1 && dessins[0].length > 50, `manche ${partie.manche} : ${JSON.parse(dessins[0]).length} lignes, le même dessin sur les ${n} écrans`);
     const avant = partie.manche;
+    // Plusieurs mots refusés : l'hôte peut en compter un juste, et les points suivent partout.
+    const recompter = hote.getByRole('button', { name: 'Compter un mot juste' });
+    if (await recompter.count()) {
+      const points = JSON.stringify(partie.joueurs.map((j) => j.points));
+      await recompter.click();
+      await hote.getByRole('dialog').waitFor();
+      await hote.vue('recompter');
+      await hote.getByRole('dialog').getByRole('button', { name: /«/ }).first().click();
+      for (let i = 0; i < 60 && etat(hote).partie.chances.every((c) => !c.juste); i++) await hote.waitForTimeout(50);
+      const apres = etat(hote).partie;
+      ko(apres.chances.some((c) => c.juste) && JSON.stringify(apres.joueurs.map((j) => j.points)) !== points, 'un mot recompté juste change les points');
+    }
     await suite(hote);
     for (let i = 0; i < 100; i++) { const q = etat(hote).partie; if (q.manche !== avant || q.phase === 'fin') break; await hote.waitForTimeout(60); }
     continue;

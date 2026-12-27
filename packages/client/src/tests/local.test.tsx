@@ -34,7 +34,8 @@ const lire = () => {
 };
 
 describe('un seul appareil', () => {
-  it('le secret n’est dans la page que pendant qu’on maintient, et l’addition du traître a la même allure', async () => {
+  // Rejoué : l'ordre, le traître et le moment de l'appui changent à chaque fois.
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('le secret n’est dans la page que pendant qu’on maintient, et l’addition du traître a la même allure (partie %i)', async () => {
     await distribuer();
     const fermees = new Set<string>();
     for (let i = 0; i < 3; i++) {

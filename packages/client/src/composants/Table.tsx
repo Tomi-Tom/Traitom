@@ -80,7 +80,9 @@ export function Table(props: TableProps) {
   const garde = aGarder && pris !== etape;
 
   const [choix, setChoix] = useState<number[]>([]);
-  const [lu, setLu] = useState(false);
+  // « J'ai lu » ne vaut que pour l'étape où on l'a dit : rien à remettre à zéro après coup.
+  const [luA, setLuA] = useState('');
+  const lu = luA === etape;
   const [regarde, setRegarde] = useState<number | null>(null);
   const [survole, setSurvole] = useState<number | null>(null);
   const [rejeu, setRejeu] = useState(0);
@@ -88,7 +90,6 @@ export function Table(props: TableProps) {
   const [recompte, setRecompte] = useState(false);
   useEffect(() => {
     setChoix([]);
-    setLu(false);
     setRegarde(null);
     setSurvole(null);
     setNote(null);
@@ -277,7 +278,7 @@ export function Table(props: TableProps) {
           rejeu={rejeu}
           legende={vue.traits.length ? `Le dessin : ${pluriel(vue.traits.length, 'ligne')}` : 'La feuille est vide'}
         >
-          {phase === 'distribution' && moi !== null && !dejaLu && <Addition key={`${vue.manche}-${moi}`} vue={vue} grande surLu={() => setLu(true)} />}
+          {phase === 'distribution' && moi !== null && !dejaLu && <Addition key={`${vue.manche}-${moi}`} vue={vue} grande surLu={() => setLuA(etape)} />}
           {phase === 'chance' && aMoi && <Tentative key={moi} surDire={(texte) => jouer({ t: 'deviner', texte })} surRenoncer={() => jouer({ t: 'renoncer' })} bloque={bloque} />}
           {enAvant !== null && phase !== 'depouillement' && <span className="feuille-legende">{typo(`Les lignes de ${nomDe(vue, enAvant)}`)}</span>}
         </Feuille>

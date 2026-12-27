@@ -63,7 +63,7 @@ describe('le cœur du Durable Object', () => {
     c.brancher(a);
     a.dire({ t: 'entrer', nom: 'Alice' });
     expect(a.vue.code).toBe('KZQB');
-    expect((st.m.get('etat') as { places: unknown[] }).places.filter(Boolean)).toHaveLength(1);
+    expect((st.m.get('etat') as { sieges: unknown[] }).sieges).toHaveLength(1);
     a.close();
   });
 
@@ -109,7 +109,7 @@ describe('le cœur du Durable Object', () => {
     c.brancher(a);
     a.dire({ t: 'entrer', nom: 'x'.repeat(TAILLE_MESSAGE_MAX + 1) });
     expect(a.recus.at(-1)).toMatchObject({ t: 'erreur', code: 'message' });
-    for (let i = 0; i < 20; i++) a.dire({ t: 'ping' });
+    for (let i = 0; i < 70; i++) a.dire({ t: 'ping' });
     expect(a.recus.some((m) => m.t === 'erreur' && m.code === 'debit')).toBe(true);
     a.close();
   });

@@ -52,7 +52,7 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
     await p.haut();
     await p.waitForTimeout(30);
   };
-  /** Le navigateur piloté avale parfois un appui (appuyé, relâché, mais aucun clic) : on le compte, et on rappuie comme tout le monde. */
+  /** Appuyé, relâché, mais aucun clic : on rappuie pour finir la partie, et c'est compté comme une faute. */
   p.perdus = 0;
   p.but = (nom) => p.getByRole('button', { name: nom });
   p.phase = () => p.evaluate(() => { const t = document.querySelector('.table'); return t ? (t.dataset.garde ? 'garde' : t.dataset.phase) : document.querySelector('.fin') ? 'fin' : 'ailleurs'; });

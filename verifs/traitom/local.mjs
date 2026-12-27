@@ -83,6 +83,11 @@ for (let garde = 0; garde < 900; garde++) {
       if (clavier) { await p.waitForTimeout(500); await p.keyboard.press('z'); } else await p.tape(p.but('Refaire'));
       ko(!(await p.locator('.mains .deux').count()), 'refaire efface la ligne');
       await tracer(p, ligne(k));
+    } else if (manche === 2 && !clavier) {
+      // Toute une manche où chacun hésite : trait, refaire, trait, poser, sans temps mort.
+      await p.tape(p.but('Refaire'));
+      exige(!(await p.locator('.mains .deux').count()), `refaire n’a rien fait à la ligne ${k + 1}`);
+      await tracer(p, ligne(k));
     }
     k++;
     await suite();
@@ -130,7 +135,7 @@ await vue('fin', { contraste: true });
 ko(true, 'le mot n’a jamais été dans la page hors de l’addition ouverte');
 vue.stable();
 if (p.perdus) console.log(`   ${p.perdus} appui(s) avalé(s) par le navigateur, refait(s)`);
-ko(p.perdus <= 2, 'les boutons répondent');
+ko(p.perdus === 0, 'chaque appui compte, même juste après un trait');
 vue.erreurs();
 await planche(vue.fichiers, `planche-local-${T}-${n}`, T.endsWith('t') && !T.startsWith('844') ? 844 : 560, T.endsWith('t') && !T.startsWith('844') ? 9 : 4);
 bilan();

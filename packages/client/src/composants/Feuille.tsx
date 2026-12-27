@@ -253,6 +253,18 @@ export function Feuille({ traits, signeDe, nomDe, vif, main = null, enAvant = nu
     }
   }, [main]);
 
+  // Un trait n'est pas un défilement : sans cela, le navigateur garde l'élan du geste et avale
+  // parfois l'appui suivant, celui qui pose la ligne. React écoute en passif, d'où l'écoute à la main.
+  const zone = useRef<HTMLDivElement>(null);
+  const aLaMain = main !== null;
+  useEffect(() => {
+    const z = zone.current;
+    if (!z) return;
+    const retenir = (e: TouchEvent) => e.cancelable && e.preventDefault();
+    z.addEventListener('touchstart', retenir, { passive: false });
+    return () => z.removeEventListener('touchstart', retenir);
+  }, [aLaMain]);
+
   // ─── Le dessin qui se rejoue ───────────────────────────────────────────────
 
   const [rejeuDe, setRejeuDe] = useState<number | null>(null);
@@ -329,7 +341,7 @@ export function Feuille({ traits, signeDe, nomDe, vif, main = null, enAvant = nu
       <canvas ref={fond} className="feuille-fond" role="img" aria-label={legende} />
       <canvas ref={dessus} className="feuille-dessus" aria-hidden="true" />
       {children}
-      {prise && <div className="feuille-prise" data-peut={peutTracer || undefined} {...prise} />}
+      {prise && <div className="feuille-prise" ref={zone} data-peut={peutTracer || undefined} {...prise} />}
       <div className={`pointe ${main?.decale ? 'au-doigt' : ''}`} ref={pointe} style={{ visibility: 'hidden' }} aria-hidden="true">
         {tient !== null && <Crayon s={signeDe(tient)} />}
         {aNommer !== null && nomDe && <span className="pointe-nom">{nomDe(aNommer)}</span>}

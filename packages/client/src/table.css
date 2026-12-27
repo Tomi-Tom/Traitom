@@ -380,7 +380,7 @@
 .addition-mot {
   --t: 2.1rem;
   font: 750 2.1rem/1.1 var(--main);
-  font-size: min(var(--t), calc(var(--large, 15.5rem) / (var(--l, 7) * 0.78)));
+  font-size: min(var(--t), max(14px, calc(var(--large, 15.5rem) / (var(--l, 7) * 0.78))));
   padding: 0.5rem 0;
   overflow-wrap: anywhere;
 }
@@ -1223,7 +1223,7 @@
   padding: 0.5rem 1.4rem 1.05rem;
 }
 .table[data-forme='table'] .mot-revele strong {
-  --large: calc(min(var(--cote) - 3.2rem, 23rem) - 3rem);
+  --large: calc(min(var(--cote) - 3.2rem, 23rem) - 4rem);
   --t: 2.9rem;
 }
 .table[data-forme='table'] .mot-revele strong[data-ampleur='moyen'] {

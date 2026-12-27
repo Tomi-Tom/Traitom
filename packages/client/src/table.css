@@ -378,15 +378,17 @@
   padding-bottom: 0.2rem;
 }
 .addition-mot {
+  --t: 2.1rem;
   font: 750 2.1rem/1.1 var(--main);
+  font-size: min(var(--t), calc(var(--large, 15.5rem) / (var(--l, 7) * 0.78)));
   padding: 0.5rem 0;
   overflow-wrap: anywhere;
 }
 .addition-mot[data-ampleur='moyen'] {
-  font-size: 1.75rem;
+  --t: 1.75rem;
 }
 .addition-mot[data-ampleur='long'] {
-  font-size: 1.35rem;
+  --t: 1.35rem;
 }
 .addition-note {
   font-size: 1rem;
@@ -403,6 +405,9 @@
 .addition.grande .addition-dedans {
   width: 100%;
   min-height: 10.5rem;
+}
+.addition.grande .addition-mot {
+  --large: min(15.5rem, calc(88cqw - 2rem));
 }
 .addition.grande .addition-prise {
   min-height: 9.2rem;
@@ -439,9 +444,10 @@
 }
 .mot-revele strong {
   --t: 1.9rem;
+  --large: calc(100vw - 13rem);
   display: block;
   font: 800 1.9rem/1.08 var(--main);
-  font-size: min(var(--t), max(14px, calc((100vw - 13rem) / (var(--l) * 0.72))));
+  font-size: min(var(--t), max(14px, calc(var(--large) / (var(--l) * 0.78))));
   overflow-wrap: anywhere;
 }
 .mot-revele strong[data-ampleur='moyen'] {
@@ -743,6 +749,15 @@
   align-items: center;
   gap: 0.6rem;
 }
+/* Ce que les traîtres ont proposé : toute la largeur, une ligne le plus souvent. */
+.table:not([data-forme='table']) .essai {
+  grid-column: 1 / -1;
+  background: var(--papier);
+  padding: 0.05rem 0.6rem 0.15rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
 .souvenirs {
   display: grid;
   gap: 0.35rem;
@@ -815,13 +830,16 @@
     padding-block: 0.4rem 0.9rem;
   }
   .addition-mot {
-    font-size: 1.8rem;
+    --t: 1.8rem;
     padding: 0.2rem 0 0.3rem;
+  }
+  .table[data-forme='poche'] .essai {
+    grid-area: essai;
   }
   /* Au bilan : le mot sur une ligne, les points, et les souvenirs plus bas. */
   .table[data-forme='poche'][data-phase='bilan'] {
-    grid-template: auto auto var(--fh) auto minmax(min-content, 1fr) auto auto / minmax(0, 1fr);
-    grid-template-areas: 'barre' 'bandeau' 'centre' 'addition' 'convives' 'souvenirs' 'mains';
+    grid-template: auto auto var(--fh) auto auto minmax(min-content, 1fr) auto auto / minmax(0, 1fr);
+    grid-template-areas: 'barre' 'bandeau' 'centre' 'addition' 'essai' 'convives' 'souvenirs' 'mains';
   }
   .table[data-forme='poche'][data-phase='bilan'] > .cote-addition {
     display: contents;
@@ -918,8 +936,19 @@
 .table[data-forme='couche'] .mot-revele :is(p:first-child, strong) {
   display: inline;
 }
+.table[data-forme='couche'][data-phase='bilan'] {
+  row-gap: 0.3rem;
+}
+.table[data-forme='couche'][data-phase='bilan'] > .cote-addition {
+  row-gap: 0.25rem;
+}
+.table[data-forme='couche'][data-phase='bilan'] .convives.grille .place {
+  min-height: 2.95rem;
+  grid-template-rows: 1.75rem 1.2rem;
+  padding-block: 0;
+}
 .table[data-forme='couche'] .mot-revele strong {
-  font-size: min(var(--t), max(14px, calc(9.2rem / (var(--n) * 0.6))));
+  font-size: min(var(--t), max(14px, calc(9.2rem / (var(--n) * 0.72))));
 }
 .table[data-forme='couche'] .mot-revele p:first-child {
   margin-right: 0.5rem;
@@ -1157,13 +1186,14 @@
   min-height: 11rem;
 }
 .table[data-forme='table'] .addition-mot {
-  font-size: 2.6rem;
+  --large: 17rem;
+  --t: 2.6rem;
 }
 .table[data-forme='table'] .addition-mot[data-ampleur='moyen'] {
-  font-size: 2rem;
+  --t: 2rem;
 }
 .table[data-forme='table'] .addition-mot[data-ampleur='long'] {
-  font-size: 1.5rem;
+  --t: 1.5rem;
 }
 .table[data-forme='table'] .addition-note {
   font-size: 1.125rem;
@@ -1190,16 +1220,17 @@
   box-shadow: 2px 3px 0 var(--ombre);
 }
 .table[data-forme='table'] .mot-revele {
-  padding: 0.8rem 2rem 1.3rem;
+  padding: 0.5rem 1.4rem 1.05rem;
 }
 .table[data-forme='table'] .mot-revele strong {
-  font-size: 2.9rem;
+  --large: calc(min(var(--cote) - 3.2rem, 23rem) - 3rem);
+  --t: 2.9rem;
 }
 .table[data-forme='table'] .mot-revele strong[data-ampleur='moyen'] {
-  font-size: 2.1rem;
+  --t: 2.1rem;
 }
 .table[data-forme='table'] .mot-revele strong[data-ampleur='long'] {
-  font-size: 1.6rem;
+  --t: 1.6rem;
 }
 .table[data-forme='table'] .tentative {
   inset-inline: 12%;

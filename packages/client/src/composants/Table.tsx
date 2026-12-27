@@ -226,6 +226,8 @@ export function Table(props: TableProps) {
   useEffect(() => {
     if (page.current) page.current.scrollTop = 0;
   }, [phase, vue.manche]);
+  const dits = phase === 'bilan' ? essais(vue) : [];
+  const propose = dits.length > 0 && <p className="essai">{typo(dits.join(' '))}</p>;
   const souvenirs = (
     <>
       <Bouton genre="papier" onClick={() => setRejeu((r) => r + 1)}>
@@ -290,13 +292,10 @@ export function Table(props: TableProps) {
             <div className="mot-revele">
               <p>Le mot</p>
               <strong data-ampleur={ampleur(vue.bilan.mot)} style={{ '--l': morceau(vue.bilan.mot), '--n': vue.bilan.mot.length } as CSSProperties}>{vue.bilan.mot}</strong>
-              {essais(vue).map((e) => (
-                <p key={e} className="essai">
-                  {typo(e)}
-                </p>
-              ))}
+              {forme === 'table' && propose}
             </div>
             {forme !== 'table' && <div className="souvenirs">{souvenirs}</div>}
+            {forme !== 'table' && propose}
           </>
         ) : (
           (phase === 'dessin' || phase === 'vote') && moi !== null && !garde && <Addition key={`${vue.manche}-${moi}`} vue={vue} />

@@ -184,6 +184,20 @@ export const mesure = (p) => p.evaluate(() => {
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) r.coupe.push(`${nom(e)} +${e.scrollWidth - e.clientWidth}`);
     if (b.left < -1 || b.right > W + 1) r.coupe.push(`${nom(e)} sort de l’écran`);
   }
+  // Aucun mot de la réserve ne se coupe en plein milieu : on essaie les plus larges à la place du vrai.
+  const LARGES = ['Hammam', 'Tramway', 'Mammouth', 'Bonhomme de neige', 'Hamburger', 'Embouchure', 'Supermarché', 'Pamplemousse', 'Voiture télécommandée', 'Téléchargement', 'Gâteau d’anniversaire', 'Débroussailleuse', 'Pierre-feuille-ciseaux'];
+  for (const e of document.querySelectorAll('.addition-mot[data-ampleur],.mot-revele strong')) {
+    if (!vis(e)) continue;
+    const t = e.firstChild, vrai = t.data, style = e.getAttribute('style'), taille = e.dataset.ampleur;
+    for (const mot of [vrai, ...LARGES]) {
+      const bout = Math.max(...mot.split(/[ -]/).map((x) => x.length));
+      t.data = mot; e.style.setProperty('--l', bout); e.style.setProperty('--n', mot.length);
+      e.dataset.ampleur = bout > 11 ? 'long' : bout > 8 || mot.length > 13 ? 'moyen' : 'court';
+      for (const m of mot.matchAll(/[^ -]+/g)) { const g = document.createRange(); g.setStart(t, m.index); g.setEnd(t, m.index + m[0].length); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size > 1) r.coupe.push(`« ${mot} » en plein mot`); }
+      if (parseFloat(getComputedStyle(e).fontSize) < mini) r.petit.push(`${mot} ${getComputedStyle(e).fontSize}`);
+    }
+    t.data = vrai; e.setAttribute('style', style); e.dataset.ampleur = taille;
+  }
   // Rien ne doit se poser sur la feuille ni sur un autre convive.
   const f = document.querySelector('.table .feuille')?.getBoundingClientRect();
   if (f) {

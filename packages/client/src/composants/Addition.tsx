@@ -5,11 +5,13 @@
  */
 import type { VuePartie } from '@traitom/engine';
 
+import type { CSSProperties } from 'react';
+
 import { useClavier } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
 import { useToucheMaintenue } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
-import { ampleur, nomsDe, typo } from '../lib/textes.js';
+import { ampleur, morceau, nomsDe, typo } from '../lib/textes.js';
 import { Signe } from './Signe.js';
 
 export interface AdditionProps {
@@ -44,7 +46,7 @@ export function Addition({ vue, grande = false, surLu }: AdditionProps) {
             </>
           ) : (
             <>
-              <p className="addition-mot" data-ampleur={ampleur(moi.mot ?? '')}>
+              <p className="addition-mot" data-ampleur={ampleur(moi.mot ?? '')} style={{ '--l': morceau(moi.mot ?? '') } as CSSProperties}>
                 {moi.mot}
               </p>
               <p className="addition-note">{typo(`Thème : ${moi.theme ?? ''}. Reste discret.`)}</p>

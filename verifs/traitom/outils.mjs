@@ -23,7 +23,11 @@ export const exige = (vrai, quoi) => {
   console.log(`KO EXC ${quoi}`);
   throw new Error(quoi);
 };
-export const bilan = () => console.log(`fini, ${mauvais} point(s) à revoir`);
+/** Un seul point à revoir suffit à faire échouer la vérification. */
+export const bilan = () => {
+  console.log(`fini, ${mauvais} point(s) à revoir`);
+  if (mauvais) process.exitCode = 1;
+};
 
 export async function appareil(b, t, { options = null, depart = '', garde = null, calme = false } = {}) {
   const [width, height] = taille(t);

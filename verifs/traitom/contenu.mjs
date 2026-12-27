@@ -60,8 +60,8 @@ for (const g of groupes) {
     for (const k of Object.keys(ap)) if (JSON.stringify(ap[k]) !== JSON.stringify(av[k])) bouge.add(k);
     av = ap;
   }
-  // Ce qui est choisi doit se voir : un rond, et un seul, par réglage.
-  const ronds = await zone.locator(g ? '.choix' : ':scope').evaluateAll((l) => l.map((f) => { const v = [...f.querySelectorAll('label:not(.case)')].filter((e) => getComputedStyle(e.querySelector('path')).visibility === 'visible'); return v.length === 1 && v[0].querySelector('input').checked; }));
+  // Ce qui est choisi doit se voir : un rond autour de chaque choix pris, aucun autour des autres.
+  const ronds = await zone.locator(g ? '.choix' : ':scope').evaluateAll((l) => l.map((f) => { const l = [...f.querySelectorAll('label:not(.case)')]; return l.some((e) => e.querySelector('input').checked) && l.every((e) => (getComputedStyle(e.querySelector('path')).visibility === 'visible') === e.querySelector('input').checked); }));
   ko(ronds.every(Boolean), `${g || 'en haut'} : le choix en cours est entouré (${ronds.length} réglages)`);
   await vue(`carte-${g ? g.toLowerCase().replace(/[^a-z]/g, '') : 'haut'}`, { contraste: true, attente: 200 });
   if (g) await p.tape(zone.locator('summary'));

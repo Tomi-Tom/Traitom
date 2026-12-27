@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@traitom/engine": ["../engine/src/index.ts"],
+      "@traitom/engine/mots": ["../engine/src/mots.ts"]
+    }
+  },
+  "include": ["src"]
+}

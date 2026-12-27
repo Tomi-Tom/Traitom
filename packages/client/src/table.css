@@ -1,0 +1,883 @@
+/* La table : la feuille, les convives, l'addition et les mains. */
+
+.centre {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.feuille {
+  position: relative;
+  width: min(100cqw, 87.5cqh);
+  aspect-ratio: 7 / 8;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Le papier de nappe, gaufré, tenu par deux pinces. */
+.feuille-papier {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 38% 34%, #fff 0 24%, rgb(28 35 64 / 0.055) 46%, transparent 60%) 0 0 / 9px 9px,
+    linear-gradient(100deg, transparent 49.6%, rgb(28 35 64 / 0.05) 49.8% 50%, transparent 50.4%),
+    var(--papier);
+  box-shadow: 6px 8px 0 var(--ombre);
+}
+.feuille-papier::before,
+.feuille-papier::after {
+  content: '';
+  position: absolute;
+  top: -0.55rem;
+  width: 1.5rem;
+  height: 1.25rem;
+  background: linear-gradient(#f7f9fc 0 24%, #aeb8ca 24% 34%, #dfe5ee 34% 74%, #8f9bb0 74%);
+  border-radius: 3px 3px 5px 5px;
+  box-shadow: 2px 3px 0 var(--ombre);
+}
+.feuille-papier::before {
+  left: 16%;
+}
+.feuille-papier::after {
+  right: 16%;
+}
+.feuille canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.feuille-dessus {
+  mix-blend-mode: multiply;
+}
+.feuille-prise {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  z-index: 2;
+}
+.feuille-prise:not([data-peut]) {
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feuille-prise[data-peut] {
+    cursor: none;
+  }
+}
+.pointe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.pointe .crayon {
+  position: absolute;
+  left: -1px;
+  top: -0.66rem;
+  width: 8.2rem;
+  transform-origin: 1px 0.66rem;
+  transform: rotate(40deg);
+}
+@media (pointer: coarse) {
+  .pointe.au-doigt .crayon {
+    transform: rotate(74deg);
+  }
+}
+.crayon-ombre {
+  fill: #9e6200;
+  opacity: 0.26;
+}
+.pointe-nom {
+  position: absolute;
+  left: 0.9rem;
+  top: -1.9rem;
+  white-space: nowrap;
+  background: var(--papier);
+  border: 2px solid var(--encre);
+  padding: 0 0.5rem 0.1rem;
+  font: 650 1rem/1.4 var(--main);
+}
+.feuille-legende {
+  position: absolute;
+  z-index: 1;
+  top: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--encre);
+  color: #fff;
+  padding: 0.1rem 0.8rem 0.2rem;
+  font: 600 1.05rem/1.5 var(--main);
+  pointer-events: none;
+}
+
+/* ─── La mise en place, sur téléphone ──────────────────────────────────── */
+
+.table {
+  height: var(--vue-h, 100dvh);
+  overflow: hidden;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 max(0.5rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  grid-template: auto auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr);
+  grid-template-areas: 'barre barre' 'bandeau bandeau' 'convives convives' 'centre centre' 'addition mains';
+}
+.table > .barre {
+  grid-area: barre;
+}
+.table > .bandeau {
+  grid-area: bandeau;
+  margin-inline: -0.5rem;
+}
+.table > .convives {
+  grid-area: convives;
+}
+.table > .centre {
+  grid-area: centre;
+}
+.table > .cote-addition {
+  grid-area: addition;
+}
+.table > .mains {
+  grid-area: mains;
+}
+.table[data-phase='vote'],
+.table[data-phase='depouillement'] {
+  grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+  grid-template-areas: 'barre barre' 'bandeau bandeau' 'centre centre' 'convives convives' 'addition mains';
+}
+.table[data-phase='bilan'] {
+  grid-template: auto auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  grid-template-areas: 'barre' 'bandeau' 'addition' 'centre' 'convives' 'mains';
+}
+.cote-addition:empty {
+  display: none;
+}
+.table:has(> .cote-addition:empty) > .mains {
+  grid-column: 1 / -1;
+}
+
+.barre {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--papier);
+  margin-inline: -0.5rem;
+  padding: calc(0.3rem + env(safe-area-inset-top)) 0.5rem 0.4rem;
+  box-shadow: 0 5px 0 var(--ombre);
+  z-index: 4;
+}
+.rond {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+}
+.barre .arcade-son-bouton {
+  background: none;
+  box-shadow: none;
+}
+.barre-fin {
+  display: flex;
+  align-items: center;
+}
+.consigne {
+  text-align: center;
+  min-height: 3.1rem;
+  display: grid;
+  align-content: center;
+}
+.consigne h1 {
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.consigne h1 .signe {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.consigne p {
+  font-size: 1.125rem;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.consigne p:empty {
+  display: none;
+}
+.chrono {
+  min-width: 2.6rem;
+  text-align: center;
+  font: 800 1.9rem/1 var(--main);
+}
+.chrono[data-presse] {
+  color: #c3142f;
+}
+
+.mains {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+  min-width: 0;
+  z-index: 3;
+}
+.deux {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+.petits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.petits .bouton {
+  flex: 1 1 auto;
+}
+.etui {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.etui .crayon {
+  width: 100%;
+  max-width: 19rem;
+}
+.etui p {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ─── L'addition ───────────────────────────────────────────────────────── */
+
+.addition {
+  position: relative;
+  z-index: 5;
+  width: 8.2rem;
+  filter: drop-shadow(4px 5px 0 var(--ombre));
+}
+.addition-prise,
+.addition-dedans,
+.mot-revele {
+  --z: 0.42rem;
+  background: conic-gradient(from 135deg at top, #fff 90deg, #0000 0) bottom / calc(var(--z) * 2) var(--z) repeat-x, linear-gradient(#fff 0 0) top / 100% calc(100% - var(--z) + 1px) no-repeat;
+}
+.addition-prise {
+  width: 100%;
+  min-height: 5.4rem;
+  padding: 0.5rem 0.5rem 0.8rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  border-top: 2px dashed #9aa1b8;
+  touch-action: none;
+}
+.addition-prise .signe,
+.addition-pour {
+  display: none;
+}
+.addition-geste {
+  font-weight: 650;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.addition-geste kbd {
+  margin-left: 0.5rem;
+}
+.addition-dedans {
+  position: absolute;
+  bottom: calc(100% - 0.4rem);
+  left: 0;
+  width: 17.5rem;
+  max-width: calc(100vw - 1.4rem);
+  min-height: 9.5rem;
+  padding: 0.7rem 1rem 1.2rem;
+  background: #fff;
+  display: grid;
+  align-content: center;
+  transform-origin: bottom;
+  animation: deplier 0.14s ease-out;
+}
+@keyframes deplier {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+.addition-tete {
+  font-size: 1rem;
+  color: var(--encre-douce);
+  border-bottom: 1.5px solid #c4c8d6;
+  padding-bottom: 0.2rem;
+}
+.addition-mot {
+  font: 750 2.1rem/1.1 var(--main);
+  padding: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.addition-mot[data-long] {
+  font-size: 1.5rem;
+}
+.addition-note {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.addition.grande {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 7%;
+  width: min(17.5rem, 88cqw);
+  translate: -50% 0;
+}
+.addition.grande .addition-dedans {
+  width: 100%;
+  min-height: 10.5rem;
+}
+.addition.grande .addition-prise {
+  min-height: 9.2rem;
+}
+.addition.grande .addition-prise .signe {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+.addition.grande .addition-pour {
+  display: block;
+  font: 750 1.6rem/1.1 var(--main);
+}
+.addition.grande .addition-geste {
+  font-size: 1.15rem;
+}
+.addition.ouverte .addition-prise {
+  background: #fff6d2;
+}
+
+.mot-revele {
+  text-align: center;
+  padding: 0.4rem 1rem 0.8rem;
+  filter: drop-shadow(4px 5px 0 var(--ombre));
+  justify-self: center;
+  max-width: 100%;
+}
+.table[data-phase='bilan'] > .cote-addition {
+  display: grid;
+}
+.mot-revele p {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.mot-revele strong {
+  display: block;
+  font: 800 1.9rem/1.08 var(--main);
+  overflow-wrap: anywhere;
+}
+.mot-revele strong[data-long] {
+  font-size: 1.4rem;
+}
+
+.tentative {
+  position: absolute;
+  z-index: 4;
+  inset: auto 4% 50%;
+  translate: 0 50%;
+  background: #fff;
+  padding: 1rem 1rem 1.1rem;
+  display: grid;
+  gap: 0.7rem;
+  box-shadow: 6px 8px 0 var(--ombre);
+}
+.tentative label {
+  font: 700 1.3rem/1 var(--main);
+}
+
+/* ─── Les convives ─────────────────────────────────────────────────────── */
+
+.convives {
+  display: flex;
+  justify-content: center;
+}
+.convive {
+  position: relative;
+  min-width: 0;
+}
+.place {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  text-align: left;
+}
+.couverts {
+  display: none;
+}
+.assiette {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--assiette);
+  height: var(--assiette);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 57%, #d9dee8 59% 60.5%, #fff 62% 91%, var(--cire) 92.5% 97.5%, #fff 99%);
+  box-shadow: 0.06em 0.09em 0 0.02em var(--ombre);
+}
+.assiette .signe {
+  width: 66%;
+  height: 66%;
+}
+.assiette .tache {
+  position: absolute;
+  inset: -16% -22% -14% -14%;
+  width: 136%;
+  height: 130%;
+  mix-blend-mode: multiply;
+  animation: renverser 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes renverser {
+  from {
+    transform: scale(0.1) rotate(-30deg);
+  }
+}
+.cercle {
+  position: absolute;
+  inset: -17%;
+  width: 134%;
+  height: 134%;
+  fill: none;
+  stroke: var(--cire);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: cercler 0.45s ease-out;
+}
+@keyframes cercler {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.convive .nom {
+  font: 650 1.1rem/1.1 var(--main);
+  max-width: 100%;
+}
+.convive .nom > span {
+  overflow-wrap: anywhere;
+}
+.convive .nom small {
+  display: block;
+  font: 550 1rem/1.15 var(--lettre);
+}
+.convive.absent .assiette {
+  opacity: 0.45;
+}
+.voix {
+  display: flex;
+}
+.saliere {
+  width: 1.6rem;
+  filter: drop-shadow(2px 3px 0 var(--ombre));
+  animation: saliere 0.2s ease-out;
+}
+@keyframes saliere {
+  from {
+    transform: translateY(-0.9rem);
+  }
+}
+.points {
+  font: 700 1.15rem/1 var(--main);
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+.points b {
+  background: var(--encre);
+  color: #fff;
+  padding: 0.12rem 0.4rem 0.2rem;
+}
+
+/* En rangée : pendant qu'on dessine, sur téléphone. */
+.convives.rangee {
+  --assiette: 2.1rem;
+  gap: 0.2rem;
+  padding: 0.35rem 0 0.1rem;
+}
+.convives.rangee .convive {
+  flex: 1 1 0;
+  max-width: 6rem;
+}
+.convives.rangee .nom {
+  font-size: 1rem;
+  text-align: center;
+  margin-top: 0.3rem;
+}
+.convives.rangee .nom small,
+.convives.rangee .points,
+.convives.rangee[data-serre] .nom {
+  display: none;
+}
+.convives.rangee .convive.fait:not(.tour) .assiette {
+  filter: saturate(0.25);
+  opacity: 0.6;
+}
+.convives.rangee[data-serre] {
+  --assiette: min(2.1rem, 7.2vw);
+}
+.convives.rangee .place:is(button) {
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+/* En grille : quand on choisit quelqu'un, et au bilan. */
+.convives.grille {
+  --assiette: 2.7rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.convives.grille[data-serre] {
+  --assiette: 2.2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.convives.grille .place {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 0.5rem;
+  min-height: 3.3rem;
+  padding: 0.25rem 0.4rem;
+  background: rgb(253 253 251 / 0.93);
+}
+.convives.grille button.place {
+  box-shadow: 2px 3px 0 var(--ombre);
+}
+.convives.grille[data-serre] .place {
+  gap: 0.35rem;
+  min-height: 2.9rem;
+}
+.convives.grille[data-serre] .nom {
+  font-size: 1rem;
+  line-height: 1.02;
+}
+.convives.grille[data-serre] .nom small {
+  font-size: 0.9rem;
+}
+.convives.grille .voix {
+  position: absolute;
+  right: 0.2rem;
+  bottom: 0.15rem;
+}
+.convives.grille .voix .saliere + .saliere {
+  margin-left: -0.75rem;
+}
+.convive.choisi .place {
+  outline: 3px solid var(--encre);
+  outline-offset: -1px;
+}
+.convive.hors .place {
+  opacity: 0.55;
+}
+
+/* ─── Téléphone couché : la feuille à gauche, tout le reste à droite ───── */
+
+.table[data-forme='couche'] {
+  grid-template: auto auto minmax(0, 1fr) auto / calc((var(--vue-h, 100dvh) - 1.2rem) * 0.875) auto minmax(0, 1fr);
+  grid-template-areas: 'centre barre barre' 'centre bandeau bandeau' 'centre convives convives' 'centre addition mains';
+  gap: 0.4rem 1rem;
+}
+.table[data-forme='couche'] > .centre {
+  margin-block: 0.7rem 0;
+}
+.table[data-forme='couche'] > .convives {
+  align-self: center;
+  overflow: auto;
+  max-height: 100%;
+}
+.table[data-forme='couche'][data-phase='bilan'] {
+  grid-template: auto auto auto minmax(0, 1fr) auto / calc((var(--vue-h, 100dvh) - 1.2rem) * 0.875) minmax(0, 1fr);
+  grid-template-areas: 'centre barre' 'centre bandeau' 'centre addition' 'centre convives' 'centre mains';
+}
+.table[data-forme='couche'] .barre {
+  margin-inline: 0 -0.5rem;
+}
+.table[data-forme='couche']:has(> .cote-addition:empty) > .mains {
+  grid-column: 2 / -1;
+}
+
+/* ─── La grande table ──────────────────────────────────────────────────── */
+
+.table[data-forme='table'] {
+  --haut: 6.1rem;
+  --fh: min(calc(var(--vue-h, 100dvh) - var(--haut) - 2.2rem), calc(46vw / 0.875));
+  --fl: calc(var(--fh) * 0.875);
+  --cote: calc((100vw - var(--fl)) / 2);
+  position: relative;
+  display: block;
+  padding: 0;
+}
+.table[data-forme='table'] > .centre {
+  position: absolute;
+  left: var(--cote);
+  top: calc(var(--haut) + (var(--vue-h, 100dvh) - var(--haut) - 1.3rem - var(--fh)) / 2);
+  width: var(--fl);
+  height: var(--fh);
+}
+.table[data-forme='table'] > .barre {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  height: calc(var(--haut) - 1rem);
+  padding: 0 1.2rem;
+  background: none;
+  box-shadow: none;
+}
+.table[data-forme='table'] .rond,
+.table[data-forme='table'] .arcade-son-bouton {
+  background: var(--papier);
+  box-shadow: 3px 4px 0 var(--ombre);
+}
+.table[data-forme='table'] .consigne {
+  justify-self: center;
+  background: var(--papier);
+  box-shadow: 4px 5px 0 var(--ombre);
+  padding: 0.35rem 1.8rem 0.5rem;
+  min-width: min(var(--fl), 100%);
+}
+.table[data-forme='table'] .consigne h1 {
+  font-size: 2rem;
+}
+.table[data-forme='table'] .consigne h1 .signe {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.table[data-forme='table'] .barre-fin {
+  gap: 1rem;
+}
+.table[data-forme='table'] .chrono {
+  font-size: 3rem;
+}
+.table[data-forme='table'] > .bandeau {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0;
+  margin: 0;
+}
+.table[data-forme='table'] > .convives {
+  --assiette: clamp(4.6rem, 12.5vh, 8rem);
+  display: block;
+  padding: 0;
+  position: static;
+}
+.table[data-forme='table'] > .convives[data-n='3'],
+.table[data-forme='table'] > .convives[data-n='4'] {
+  --assiette: clamp(5.4rem, 15.5vh, 10rem);
+}
+.table[data-forme='table'] > .convives[data-n='9'],
+.table[data-forme='table'] > .convives[data-n='10'],
+.table[data-forme='table'] > .convives[data-n='11'],
+.table[data-forme='table'] > .convives[data-n='12'] {
+  --assiette: clamp(3.9rem, 9.4vh, 7rem);
+}
+.table[data-forme='table'] .convive {
+  position: absolute;
+  width: 11rem;
+  max-width: calc(var(--cote) * 0.5);
+  left: calc(var(--x) * var(--cote));
+  top: calc(var(--haut) + var(--y) * (var(--vue-h, 100dvh) - var(--haut) - 12.5rem));
+  transform: translate(-50%, -50%);
+  display: block;
+}
+.table[data-forme='table'] .convive.d {
+  left: calc(100vw - var(--cote) + var(--x) * var(--cote));
+}
+.table[data-forme='table'] .convive .place {
+  display: grid;
+  grid-template-columns: none;
+  justify-items: center;
+  gap: 0.35rem;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  outline: 0;
+  border-radius: 1rem;
+}
+.table[data-forme='table'] .couverts {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--assiette) * -0.02);
+  left: 50%;
+  height: calc(var(--assiette) * 1.06);
+  transform: translateX(-50%);
+}
+.table[data-forme='table'] .convives[data-n='9'] .couverts,
+.table[data-forme='table'] .convives[data-n='10'] .couverts,
+.table[data-forme='table'] .convives[data-n='11'] .couverts,
+.table[data-forme='table'] .convives[data-n='12'] .couverts {
+  display: none;
+}
+/* Le prénom sur un petit carton, devant l'assiette. */
+.table[data-forme='table'] .convive .nom {
+  display: block;
+  font-size: 1.3rem;
+  text-align: center;
+  margin: 0;
+  background: var(--papier);
+  padding: 0.12rem 0.8rem 0.25rem;
+  box-shadow: 2px 3px 0 var(--ombre);
+}
+.table[data-forme='table'] .convive .nom small {
+  font-size: 1rem;
+}
+.table[data-forme='table'] .convive.fait:not(.tour) .assiette {
+  filter: none;
+  opacity: 1;
+}
+.table[data-forme='table'] .convive .points {
+  display: flex;
+  position: absolute;
+  left: calc(50% + var(--assiette) * 0.34);
+  top: -0.3rem;
+  background: var(--papier);
+  padding: 0.15rem 0.45rem 0.25rem;
+  font-size: 1.35rem;
+  box-shadow: 2px 3px 0 var(--ombre);
+}
+.table[data-forme='table'] .convive .voix {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  top: calc(var(--assiette) * 0.42);
+  transform: translateX(-50%);
+}
+.table[data-forme='table'] .saliere {
+  width: calc(var(--assiette) * 0.36);
+}
+.table[data-forme='table'] .convive .voix .saliere + .saliere {
+  margin-left: calc(var(--assiette) * -0.14);
+}
+.table[data-forme='table'] .convive.choisi .nom {
+  background: var(--encre);
+  color: #fff;
+}
+.table[data-forme='table'] .convive button.place:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  .table[data-forme='table'] button.place:hover .assiette {
+    transform: scale(1.05);
+  }
+  .table[data-forme='table'] button.place:hover .nom {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+.table[data-forme='table'] .assiette {
+  transition: transform 0.12s;
+}
+
+.table[data-forme='table'] > .cote-addition,
+.table[data-forme='table'] > .mains {
+  position: absolute;
+  bottom: 1.6rem;
+  width: min(calc(var(--cote) - 3.2rem), 23rem);
+}
+.table[data-forme='table'] > .cote-addition {
+  left: calc(var(--cote) / 2);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+}
+.table[data-forme='table'] > .cote-addition:empty {
+  display: none;
+}
+.table[data-forme='table'] > .mains {
+  right: calc(var(--cote) / 2);
+  transform: translateX(50%);
+  gap: 0.7rem;
+}
+.table[data-forme='table'] .addition:not(.grande) {
+  width: 16rem;
+  max-width: 100%;
+}
+.table[data-forme='table'] .addition:not(.grande) .addition-prise {
+  min-height: 6.6rem;
+}
+.table[data-forme='table'] .addition:not(.grande) .addition-pour {
+  display: block;
+  font: 700 1.4rem/1.1 var(--main);
+}
+.table[data-forme='table'] .addition-dedans {
+  width: 19rem;
+  max-width: none;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 11rem;
+}
+.table[data-forme='table'] .addition-mot {
+  font-size: 2.6rem;
+}
+.table[data-forme='table'] .addition-mot[data-long] {
+  font-size: 1.8rem;
+}
+.table[data-forme='table'] .addition-note {
+  font-size: 1.125rem;
+}
+.table[data-forme='table'] .addition.grande {
+  width: 22rem;
+  bottom: 12%;
+}
+.table[data-forme='table'] .addition.grande .addition-dedans {
+  width: 100%;
+  min-height: 14rem;
+}
+.table[data-forme='table'] .addition.grande .addition-prise {
+  min-height: 12rem;
+}
+.table[data-forme='table'] .etui {
+  justify-items: center;
+}
+.table[data-forme='table'] .etui p {
+  background: var(--papier);
+  padding: 0.35rem 0.9rem 0.45rem;
+  font-size: 1.125rem;
+  text-align: center;
+  box-shadow: 2px 3px 0 var(--ombre);
+}
+.table[data-forme='table'] .mot-revele {
+  padding: 0.8rem 2rem 1.3rem;
+}
+.table[data-forme='table'] .mot-revele strong {
+  font-size: 2.9rem;
+}
+.table[data-forme='table'] .mot-revele strong[data-long] {
+  font-size: 1.8rem;
+}
+.table[data-forme='table'] .tentative {
+  inset-inline: 12%;
+  padding: 1.6rem 1.8rem 1.7rem;
+}
+.table[data-forme='table'] .tentative input {
+  font-size: 1.9rem;
+}
+
+/* Le verre de rouge, à moitié sous la feuille : il attend la fin de la manche. */
+html[data-forme='table'] .table .verre {
+  display: block;
+  position: absolute;
+  width: 11rem;
+  right: calc(var(--cote) - 5rem);
+  bottom: -3.2rem;
+}

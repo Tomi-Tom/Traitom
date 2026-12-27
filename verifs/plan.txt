@@ -1,0 +1,5 @@
+# Une ligne = un script joué sur sa propre machine GitHub.
+traitom/local.mjs 390x844t 5
+traitom/local.mjs 1440x900 5
+traitom/local.mjs 390x844t 12 imposteurs=3
+traitom/local.mjs 1440x900 12 imposteurs=surprise

@@ -761,7 +761,7 @@
   .table {
     --barre: 5.1rem;
     --par-rang: 3;
-    --rangs: var(--par-trois);
+    --rangs: max(2, var(--par-trois));
     --rang: 3.55rem;
     --mains: 4.5rem;
     --feuille-min: 16.5rem;

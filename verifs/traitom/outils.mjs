@@ -164,6 +164,15 @@ export const mesure = (p) => p.evaluate(() => {
     if (modale && !modale.contains(e)) continue;
     const z = /radio|checkbox/.test(e.type) ? e.closest('label') : e, b = z.getBoundingClientRect();
     if (b.width < 2) continue;
+    // Au bilan d'un petit téléphone, les souvenirs sont en bas de la page : on y descend, puis on juge.
+    if (defile && e.closest('.souvenirs')) {
+      const avant = table.scrollTop;
+      e.scrollIntoView({ block: 'center' });
+      const c = z.getBoundingClientRect(), q = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+      if (!q || !z.contains(q)) r.dehors.push(`${nom(e)} (même en descendant)`);
+      table.scrollTop = avant;
+      continue;
+    }
     if (doigt && (b.width < 43.5 || b.height < 43.5)) r.cible.push(`${nom(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     if (b.left < -1 || b.right > W + 1) r.dehors.push(nom(e));
     if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1) && !(e.closest('.convives') && document.querySelector('[data-phase=bilan],[data-phase=vote],[data-phase=depouillement]'))) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);

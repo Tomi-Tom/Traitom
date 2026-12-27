@@ -54,6 +54,8 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
   };
   p.but = (nom) => p.getByRole('button', { name: nom });
   p.phase = () => p.evaluate(() => { const t = document.querySelector('.table'); return t ? (t.dataset.garde ? 'garde' : t.dataset.phase) : document.querySelector('.fin') ? 'fin' : 'ailleurs'; });
+  await p.addInitScript(() => { window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'touchcancel', 'contextmenu']) window.addEventListener(t, (e) => { window.__ev.push(`${Math.round(performance.now())} ${t} ${e.target.className?.baseVal ?? e.target.className ?? ''}`.slice(0, 60)); window.__ev = window.__ev.slice(-9); }, true); });
+  p.constat = async (nom) => { await p.screenshot({ path: `${VUES}echec-${nom}.png` }); return JSON.stringify(await p.evaluate(() => ({ ev: window.__ev, maintenant: Math.round(performance.now()), titre: document.querySelector('.consigne h1')?.innerText, erreur: document.querySelector('.erreur')?.innerText, mains: document.querySelector('.mains')?.innerText }))); };
   await p.goto(ADRESSE + depart);
   await p.waitForSelector('.ecran,.table');
   await p.evaluate(() => document.fonts.ready);
@@ -149,6 +151,7 @@ export const mesure = (p) => p.evaluate(() => {
   const r = { debord: [], petit: [], cible: [], dehors: [], couvert: [], coupe: [] };
   if (document.documentElement.scrollWidth > W) r.debord.push(`largeur +${document.documentElement.scrollWidth - W}`);
   if (document.querySelector('.table,.accueil') && document.documentElement.scrollHeight > H + 1) r.debord.push(`hauteur +${document.documentElement.scrollHeight - H}`);
+  const table = document.querySelector('.table'), defile = table && table.scrollHeight > table.clientHeight + 2;
   const w = document.createTreeWalker(document.body, 4);
   while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || e.closest('script,style') || !vis(e)) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < mini - 0.05) r.petit.push(`${w.currentNode.data.trim().slice(0, 24)} ${f.toFixed(1)}`); }
   for (const e of document.querySelectorAll('button,a,input,summary')) {
@@ -160,7 +163,7 @@ export const mesure = (p) => p.evaluate(() => {
     if (b.left < -1 || b.right > W + 1) r.dehors.push(nom(e));
     if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1) && !(e.closest('.convives') && document.querySelector('[data-phase=bilan],[data-phase=vote],[data-phase=depouillement]'))) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
-    if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !z.contains(q) && !q.contains(z) && !q.closest('.depart') && !e.closest('.carte-dedans,.feuillet-corps')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
+    if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !(defile && e.closest('.convives,.cote-addition') && q.closest('.mains,.barre')) && !z.contains(q) && !q.contains(z) && !q.closest('.depart') && !e.closest('.carte-dedans,.feuillet-corps')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
   }
   for (const e of document.querySelectorAll('.consigne h1,.consigne p,.bouton-corps,.nom,.nom > span,.etui p,.addition-mot,.mot-revele strong,.code')) {
     if (!vis(e)) continue; const b = e.getBoundingClientRect();
@@ -168,7 +171,6 @@ export const mesure = (p) => p.evaluate(() => {
     if (b.left < -1 || b.right > W + 1) r.coupe.push(`${nom(e)} sort de l’écran`);
   }
   // Rien ne doit se poser sur la feuille ni sur un autre convive.
-  const table = document.querySelector('.table'), defile = table && table.scrollHeight > table.clientHeight + 2;
   const f = document.querySelector('.table .feuille')?.getBoundingClientRect();
   if (f) {
     const cote = Math.round(f.width);

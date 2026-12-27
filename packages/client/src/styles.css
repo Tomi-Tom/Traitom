@@ -471,6 +471,18 @@ html[data-forme='table'] .menu-accueil {
 html[data-forme='table'] .pitch {
   font: 650 1.45rem/1.28 var(--main);
 }
+@media (max-height: 780px) {
+  html[data-forme='table'] .menu-accueil {
+    gap: 0.75rem;
+    padding: 1rem 1.6rem 0.4rem;
+  }
+  html[data-forme='table'] .pitch {
+    font-size: 1.25rem;
+  }
+  html[data-forme='table'] .menu-accueil .porte {
+    gap: 0.5rem;
+  }
+}
 html[data-forme='table'] .menu-accueil section {
   border-top: 2.5px solid var(--encre);
   padding-top: 0.9rem;
@@ -578,7 +590,7 @@ html[data-forme='table'] .seuil main {
 .assis {
   margin: 0.6rem 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: 0.1rem 1rem;
 }
 .assis li {
@@ -728,6 +740,7 @@ html[data-forme='table'] .registre ol input {
   text-align: center;
   box-shadow: 3px 4px 0 var(--ombre);
 }
+.registre ol [data-long] input,
 html[data-forme='table'] .registre ol [data-long] input {
   font-size: 1.1rem;
   padding-inline: 0;
@@ -783,6 +796,7 @@ html[data-forme='table'] .registre .pots {
   padding: 0.4rem 1rem 0.5rem;
 }
 html[data-forme='table'] .registre .pots legend {
+  grid-column: 1 / -1;
   float: left;
   width: 100%;
 }
@@ -797,6 +811,18 @@ html[data-forme='table'] .code {
 }
 html[data-forme='table'] .pots {
   grid-template-columns: repeat(12, 1fr);
+}
+
+/* Une tablette couchée a la forme d'une table, mais on la touche du doigt. */
+@media (pointer: coarse) {
+  html[data-forme='table'] .registre ol input {
+    min-height: 2.75rem;
+  }
+  html[data-forme='table'] .registre ol .oter,
+  html[data-forme='table'] .registre .assis .oter {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* ─── La carte ─────────────────────────────────────────────────────────── */
@@ -1008,6 +1034,7 @@ details[open] > summary::after {
 /* ─── Une feuille par-dessus ───────────────────────────────────────────── */
 
 .voile {
+  grid-template-rows: minmax(0, 1fr);
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -1197,6 +1224,7 @@ html[data-forme='table'] .rayon ul {
   background: radial-gradient(circle, var(--encre-douce) 1.4px, transparent 1.7px) 0 100% / 0.5rem 0.5rem repeat-x;
 }
 .grande-addition li strong {
+  white-space: nowrap;
   font-size: 1.5rem;
 }
 .grande-addition .unite {

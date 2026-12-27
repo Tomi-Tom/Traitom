@@ -98,6 +98,9 @@ export const useForme = (): Forme =>
     },
   );
 
+/** Un petit téléphone debout : la même limite que dans `table.css`. */
+export const useCourt = (): boolean => useMedia('(max-height: 700px) and (orientation: portrait)');
+
 /** Une vraie souris, donc sans doute un clavier : les raccourcis s'écrivent sur les boutons. */
 export function useClavier(): boolean {
   const souris = useMedia('(hover: hover) and (pointer: fine)');

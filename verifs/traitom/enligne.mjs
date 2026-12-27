@@ -17,7 +17,7 @@ const suite = async (p) => { await p.waitForSelector('.mains .bouton.crayon:not(
 const entrer = async (i, code) => {
   const t = tailles[i % tailles.length];
   // Une personne sur deux passe par le lien d'invitation, les autres tapent le code.
-  const p = await appareil(b, t, { options: i === 0 ? { manches: 2, ...o } : null, depart: code && i % 2 ? `?salon=${code}` : '' });
+  const p = await appareil(b, t, { options: i === 0 ? { manches: 3, ...o } : null, depart: code && i % 2 ? `?salon=${code}` : '' });
   p.nom = NOMS[i];
   if (!(await p.locator('.porte').count())) await p.tape(p.but('Chacun le sien'));
   await p.locator('[name=prenom]').fill(p.nom);
@@ -101,7 +101,7 @@ for (let garde = 0; garde < 500; garde++) {
         },
       });
     }
-    await a.waitForSelector('.mains .deux', { timeout: 8000 });
+    if (!(await a.waitForSelector('.mains .deux', { timeout: 8000 }).catch(() => null))) { console.log(a.nom, a.taille, k, await a.constat(`${a.taille}-${n}`)); exige(false, `la ligne ${k + 1}, de ${a.nom}, n’est pas prise`); }
     if (photos.includes(a)) await a.vue('valider');
     const lignes = partie.rang;
     await suite(a);

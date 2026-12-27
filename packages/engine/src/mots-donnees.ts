@@ -123,7 +123,7 @@ export const RAYONS_BRUTS: readonly RayonBrut[] = [
         'vetements',
         'Vêtements et accessoires',
         'Bonnet|Casquette|Pantalon|Short|Jupe|Robe|Bottes|Tongs|Bouton|Fermeture éclair|Tee-shirt|Montre|Chapeau|Écharpe|Sac à dos|Sac à main|Gant|Moufle|Cravate|Bague|Chaussette|Escarpins|Ceinture|Béret|Salopette|Cintre|Slip',
-        'Bracelet|Pull|Gilet|Baskets|Sandales|Jean|Chemise|Manteau|Veste|Boucle d’oreille|Chausson|Débardeur|Doudoune|Ballerines|Pyjama|Bretelles|Portefeuille|Porte-monnaie|Poche|Capuche|Uniforme|Caleçon|Lacet|Serre-tête|Chouchou|Barrette|Claquettes|Foulard|Kilt|Pendentif|Mocassins|Peignoir|Broche|Cagoule|Boutons de manchette|Sabots|Sac banane|Corsaire|Chapka|Turban',
+        'Bracelet|Pull|Gilet|Baskets|Sandales|Chemise|Manteau|Veste|Boucle d’oreille|Chausson|Débardeur|Doudoune|Ballerines|Pyjama|Bretelles|Portefeuille|Porte-monnaie|Poche|Capuche|Uniforme|Caleçon|Lacet|Serre-tête|Chouchou|Barrette|Claquettes|Foulard|Kilt|Pendentif|Mocassins|Peignoir|Broche|Cagoule|Boutons de manchette|Sabots|Sac banane|Corsaire|Chapka|Turban',
         'Jogging|Polo|Parka|Costume|Smoking|Collant|Bermuda|Bottines|Col roulé|Robe de chambre|Survêtement|Espadrilles|Mitaine|Crinoline|Épingle à cravate|Sacoche|Jupe plissée|Châle',
         'Collier|Parapluie|Chapeau de paille|Masque|Chapeau de cow-boy|Bandana|Haut-de-forme',
       ],

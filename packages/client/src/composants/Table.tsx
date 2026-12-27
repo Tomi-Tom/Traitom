@@ -7,12 +7,12 @@ import { BoutonSon } from '@tombp/arcade';
 import { TENTATIVE_MAX, combienDesigner, type Action, type Scrutin, type VuePartie } from '@traitom/engine';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 
-import { useClavier, useEcranAllume, useForme, vibrer } from '../lib/ecran.js';
+import { useCourt, useClavier, useEcranAllume, useForme, vibrer } from '../lib/ecran.js';
 import { enregistrerDessin } from '../lib/image.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
 import { useDepouillement } from '../lib/scene.js';
 import { sons } from '../lib/sons.js';
-import { nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
+import { liste, nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
 import type { TraitVif } from '../lib/vif.js';
 import { garderDessin } from '../lib/galerie.js';
 import { Addition } from './Addition.js';
@@ -208,15 +208,32 @@ export function Table(props: TableProps) {
     });
 
   const dit = consigne(props, phase, { garde, leve, peutVoter, aDesigner, scrutin, scene, dejaLu, lu });
-  const regarder = phase === 'dessin' && aMoi ? undefined : phase === 'distribution' || phase === 'depouillement' ? undefined : (id: number) => setRegarde((r) => (r === id ? null : id));
+  const regarder = (phase === 'dessin' || phase === 'chance') && aMoi ? undefined : phase === 'distribution' || phase === 'depouillement' ? undefined : (id: number) => setRegarde((r) => (r === id ? null : id));
   const main = useMemo(
     () => (dessine && moi !== null && !bloque ? { id: moi, signe: signeDe(moi), encre: vue.options.encre, decale: props.decale, surTrace: props.surTrace } : null),
     [dessine, moi, bloque, signeDe, vue.options.encre, props.decale, props.surTrace],
   );
   const attendu = vue.aQui ?? moi;
+  const court = useCourt();
+  const enTrois = forme !== 'table' && (court || forme === 'couche' || places.length > 6 || phase === 'bilan');
+  // Une étape neuve se lit depuis le haut : le dessin d'abord.
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (page.current) page.current.scrollTop = 0;
+  }, [phase, vue.manche]);
+  const souvenirs = (
+    <>
+      <Bouton genre="papier" onClick={() => setRejeu((r) => r + 1)}>
+        Revoir
+      </Bouton>
+      <Bouton genre="papier" onClick={() => void enregistrer()}>
+        Garder l’image
+      </Bouton>
+    </>
+  );
 
   return (
-    <div className="table" data-phase={phase} data-garde={garde || undefined} data-leve={leve || undefined} data-forme={forme} data-gens={places.length > 6 ? 'beaucoup' : 'peu'} style={{ '--par-deux': Math.ceil(places.length / 2), '--par-trois': Math.ceil(places.length / 3) } as CSSProperties}>
+    <div className={`table ${enTrois ? 'trois' : ''}`} ref={page} data-phase={phase} data-garde={garde || undefined} data-leve={leve || undefined} data-forme={forme} data-gens={places.length > 6 ? 'beaucoup' : 'peu'} style={{ '--par-deux': Math.ceil(places.length / 2), '--par-trois': Math.ceil(places.length / 3) } as CSSProperties}>
       <Decor />
       <header className="barre">
         <button type="button" className="rond" onClick={props.surMenu} aria-label="Menu">
@@ -266,17 +283,20 @@ export function Table(props: TableProps) {
 
       <div className="cote-addition">
         {phase === 'bilan' && vue.bilan ? (
-          <div className="mot-revele">
-            <p>Le mot</p>
-            <strong data-long={vue.bilan.mot.length > 13 || undefined}>{vue.bilan.mot}</strong>
-            {vue.chances
-              .filter((c) => c.texte !== null)
-              .map((c) => (
-                <p key={c.joueur} className="essai">
-                  {typo(c.texte ? `${nomDe(vue, c.joueur)} a dit « ${c.texte} »${c.juste ? ' : juste !' : '.'}` : `${nomDe(vue, c.joueur)} n’a rien proposé.`)}
-                </p>
-              ))}
-          </div>
+          <>
+            <div className="mot-revele">
+              <p>Le mot</p>
+              <strong data-long={vue.bilan.mot.length > 13 || undefined}>{vue.bilan.mot}</strong>
+              {vue.chances
+                .filter((c) => c.texte !== null)
+                .map((c) => (
+                  <p key={c.joueur} className="essai">
+                    {typo(c.texte ? `${nomDe(vue, c.joueur)} a dit « ${c.texte} »${c.juste ? ' : juste !' : '.'}` : `${nomDe(vue, c.joueur)} n’a rien proposé.`)}
+                  </p>
+                ))}
+            </div>
+            {forme !== 'table' && <div className="souvenirs">{souvenirs}</div>}
+          </>
         ) : (
           (phase === 'dessin' || phase === 'vote') && moi !== null && !garde && <Addition key={`${vue.manche}-${moi}`} vue={vue} />
         )}
@@ -323,12 +343,7 @@ export function Table(props: TableProps) {
               <p className="attente-hote">{typo(`On attend ${props.nomHote ?? '…'} pour la suite.`)}</p>
             )}
             <div className="petits">
-              <Bouton genre="papier" onClick={() => setRejeu((r) => r + 1)}>
-                Revoir
-              </Bouton>
-              <Bouton genre="papier" onClick={() => void enregistrer()}>
-                Garder l’image
-              </Bouton>
+              {forme === 'table' && souvenirs}
               {props.hote &&
                 vue.chances
                   .filter((c) => c.texte && !c.juste)
@@ -401,10 +416,10 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       return { titre: `${nom(q)} trace sa ligne`, detail: ligne, ...signe(q) };
     }
     case 'vote': {
-      const combien = nb !== null && nb > 1 ? `Il y a ${nb} traîtres. ` : '';
+      const combien = nb !== null && nb > 1 ? `${nb} traîtres : ` : '';
       if (c.garde) return { titre: `Passe l’appareil à ${nom(moi)}`, detail: 'Son vote est secret.', ...signe(moi) };
       if (c.peutVoter) {
-        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! Second vote, entre ${nomsDe(vue, vue.candidats)}.` : `${combien}Pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'} devant ${c.aDesigner > 1 ? 'eux' : 'quelqu’un'}.`;
+        const qui = vue.revote ? vue.candidats.length > 2 ? 'Égalité ! On revote.' : `Égalité ! C’est ${liste(vue.candidats.map(nom), 'ou')}.` : combien ? `${combien}pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'}.` : 'Pose ta salière devant quelqu’un.';
         return { titre: partage ? `${nom(moi)}, qui est le traître ?` : 'Qui n’avait pas le mot ?', detail: qui, ...signe(moi) };
       }
       return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };
@@ -412,17 +427,18 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
     case 'depouillement': {
       const s = c.scrutin!;
       if (!c.scene.accuse) return { titre: 'On compte les salières', detail: '' };
-      if (s.suite === 'revote') return { titre: s.egalite.length > 2 ? 'Égalité !' : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On vote une seconde fois, entre eux seulement.' };
+      if (s.suite === 'revote') return { titre: s.egalite.length > 2 ? 'Égalité !' : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On revote, entre eux seulement.' };
       if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? (s.egalite.length > 2 ? `Égalité à ${s.egalite.length}.` : `Égalité entre ${nomsDe(vue, s.egalite)}.`) : 'Aucune salière sur la table.' };
       if (!c.scene.fini) return { titre: `La table accuse ${nomsDe(vue, s.accuses)}`, detail: 'Et…' };
       const innocents = s.accuses.filter((id) => !s.coupables.includes(id));
-      const titre = s.coupables.length ? `${nomsDe(vue, s.coupables)} ${s.coupables.length > 1 ? 'n’avaient' : 'n’avait'} pas le mot !` : `Raté : ${nomsDe(vue, innocents)} ${innocents.length > 1 ? 'avaient' : 'avait'} le mot`;
-      const suite = s.suite === 'tour' ? 'Un traître court toujours : encore une ligne chacun.' : s.suite === 'chance' ? 'Une dernière chance : deviner le mot.' : '';
-      return { titre, detail: `${s.coupables.length && innocents.length ? `Mais ${nomsDe(vue, innocents)}, si. ` : ''}${suite}` };
+      const k = s.coupables.length;
+      const titre = k > 2 ? `${k} traîtres démasqués !` : k > 0 ? `${nomsDe(vue, s.coupables)} ${k > 1 ? 'n’avaient' : 'n’avait'} pas le mot !` : innocents.length > 2 ? 'Raté : ils avaient le mot' : `Raté : ${nomsDe(vue, innocents)} ${innocents.length > 1 ? 'avaient' : 'avait'} le mot`;
+      const suite = s.suite === 'tour' ? 'Encore une ligne chacun.' : s.suite === 'chance' ? 'Reste à deviner le mot.' : '';
+      return { titre, detail: `${k && innocents.length ? (innocents.length > 1 ? 'Pas les autres. ' : `${nom(innocents[0]!)}, si. `) : ''}${suite}` };
     }
     case 'chance':
       return vue.aQui === moi
-        ? { titre: `${nom(moi)}, c’était quoi, le mot ?`, detail: 'Un seul essai. Juste, et tu sauves ta soirée.', ...signe(moi) }
+        ? { titre: `${nom(moi)}, c’était quoi, le mot ?`, detail: 'Un seul essai.', ...signe(moi) }
         : { titre: `${nom(vue.aQui)} cherche le mot`, detail: 'Ne soufflez rien.', ...signe(vue.aQui) };
     default: {
       const b = vue.bilan!;
@@ -433,7 +449,7 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       if (trouve) return { titre: `${nom(trouve.joueur)} a trouvé le mot !`, detail: 'Démasqué, mais pas battu.', ...signe(trouve.joueur) };
       if (b.gagnant === 'table') return { titre: 'La table gagne !', detail: `${traitres} ${plusieurs ? 'n’avaient' : 'n’avait'} pas le mot.` };
       const libres = b.imposteurs.filter((id) => !vue.demasques.includes(id));
-      return { titre: `${nomsDe(vue, libres)} ${libres.length > 1 ? 's’en sortent' : 's’en sort'} !`, detail: `${libres.length > 1 ? 'Ils n’avaient' : 'Sans avoir'} ${libres.length > 1 ? 'pas ' : ''}le mot depuis le début.` };
+      return { titre: libres.length > 2 ? `${libres.length} traîtres s’en sortent !` : `${nomsDe(vue, libres)} ${libres.length > 1 ? 's’en sortent' : 's’en sort'} !`, detail: libres.length > 1 ? 'Ils n’avaient pas le mot.' : 'Sans avoir le mot.' };
     }
   }
 }
@@ -495,7 +511,7 @@ function Tentative({ surDire, surRenoncer, bloque }: { surDire: (t: string) => v
       <input id="tentative" value={texte} maxLength={TENTATIVE_MAX} onChange={(e) => setTexte(e.target.value)} autoComplete="off" autoCapitalize="sentences" spellCheck={false} enterKeyHint="send" autoFocus />
       <div className="deux">
         <Bouton genre="papier" onClick={surRenoncer} disabled={bloque}>
-          Aucune idée
+          Je passe
         </Bouton>
         <Bouton type="submit" s={0} disabled={bloque || texte.trim() === ''}>
           C’est ça

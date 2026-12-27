@@ -19,7 +19,7 @@ const suite = async () => {
   else await p.tape('.mains .bouton.crayon:not(:disabled)');
   for (let i = 0; i < 100 && (await marque()) === avant; i++) await p.waitForTimeout(50);
   if ((await marque()) === avant) {
-    await p.screenshot({ path: `traitom/vues/echec-${T}-${n}.png` });
+    console.log(await p.constat(`${T}-${n}`));
     exige(false, `le bouton principal n’a rien fait (${avant} ; ${await p.locator('.erreur').allInnerTexts()} ; actif : ${await p.evaluate(() => document.activeElement?.className)})`);
   }
   await p.waitForTimeout(40);
@@ -74,7 +74,7 @@ for (let garde = 0; garde < 900; garde++) {
     await p.waitForSelector('.mains .deux', { timeout: 4000 }).catch(() => exige(false, `la ligne ${k + 1} n’est pas prise`));
     if (k === 1) {
       await vue('refaire', { contraste: true });
-      if (clavier) await p.keyboard.press('z'); else await p.tape(p.but('Refaire'));
+      if (clavier) { await p.waitForTimeout(500); await p.keyboard.press('z'); } else await p.tape(p.but('Refaire'));
       ko(!(await p.locator('.mains .deux').count()), 'refaire efface la ligne');
       await tracer(p, ligne(k));
     }

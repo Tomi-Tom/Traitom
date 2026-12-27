@@ -47,10 +47,10 @@ describe('la réserve de mots', () => {
 
 describe('deviner le mot', () => {
   it('accepte articles, accents, pluriels et fautes de frappe', () => {
-    for (const [p, m] of [['un éléphant', 'Éléphant'], ['elephants', 'Éléphant'], ['éléfant', 'Éléphant'], ['tour eiffel', 'La Tour Eiffel'], ['pomme de tere', 'Pomme de terre'], ['CHAT', 'Chat'], ['arc en ciel', 'Arc-en-ciel'], ['chevaux', 'Chevaux'], ['parpaluie', 'Parapluie']] as const) expect(memeMot(p, m), `${p} / ${m}`).toBe(true);
+    for (const [p, m] of [['un éléphant', 'Éléphant'], ['elephants', 'Éléphant'], ['éléfant', 'Éléphant'], ['tour eiffel', 'La Tour Eiffel'], ['pomme de tere', 'Pomme de terre'], ['CHAT', 'Chat'], ['une carote', 'Carotte'], ['parachutte', 'Parachute'], ['arc en ciel', 'Arc-en-ciel'], ['chevaux', 'Chevaux'], ['parpaluie', 'Parapluie']] as const) expect(memeMot(p, m), `${p} / ${m}`).toBe(true);
   });
   it('refuse un autre mot, même proche', () => {
-    for (const [p, m] of [['chien', 'Chat'], ['chas', 'Char'], ['poire', 'Foire'], ['', 'Chat'], ['rat', 'Chat'], ['pomme', 'Pomme de terre'], ['le', 'Lit']] as const) expect(memeMot(p, m), `${p} / ${m}`).toBe(false);
+    for (const [p, m] of [['chien', 'Chat'], ['chas', 'Char'], ['pot', 'Peau'], ['moule', 'Poule'], ['poire', 'Foire'], ['', 'Chat'], ['rat', 'Chat'], ['pomme', 'Pomme de terre'], ['le', 'Lit']] as const) expect(memeMot(p, m), `${p} / ${m}`).toBe(false);
   });
 });
 

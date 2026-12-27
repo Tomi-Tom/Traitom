@@ -6,13 +6,15 @@ export async function lisible(p){
   const modale=[...document.querySelectorAll('[role=dialog]')].filter(vis).pop();
   const ech=e=>{let k=1;for(let x=e;x;x=x.parentElement){const t=getComputedStyle(x).transform;if(t&&t!='none'){const m=new DOMMatrix(t);k*=Math.hypot(m.c,m.d)}}return k};
   const op=e=>{let k=1;for(let x=e;x;x=x.parentElement)k*=+getComputedStyle(x).opacity;return k};
+  // Ce qui passe sous une barre collée ou sort de sa boîte qui défile ne se lit pas : on ne le juge pas.
+  const cache=(e,b)=>{for(let x=e.parentElement;x;x=x.parentElement){const o=getComputedStyle(x).overflowY;if(o!='visible'){const r=x.getBoundingClientRect();if(b.top<r.top-1||b.bottom>r.bottom+1)return true}}const h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);const q=h?.closest('.mains,.depart,.barre,.pointe');return !!q&&!q.contains(e)};
   const w=document.createTreeWalker(document.body,4);
   while(w.nextNode()){const t=w.currentNode,e=t.parentElement;if(!t.data.trim()||e.closest('script,style')||!vis(e)||(modale&&!modale.contains(e)))continue;
    if(e.closest('.vl')&&!e.closest('.vl-h'))continue;
    const r=document.createRange();r.selectNodeContents(t);const b=r.getBoundingClientRect();if(b.width<2||b.height<2||b.right<1||b.bottom<1||b.left>innerWidth-1||b.top>innerHeight-1)continue;
-   const s=getComputedStyle(e);const cx=b.left+b.width/2,cy=b.top+b.height/2;const h=document.elementFromPoint(cx,cy);
+   const s=getComputedStyle(e);if(cache(e,b))continue;
    out.push({t:t.data.trim().replace(/\s+/g,' ').slice(0,34),c:((e.className.baseVal??e.className)||e.tagName)+'<'+(e.parentElement.className.baseVal??e.parentElement.className),px:+(parseFloat(s.fontSize)*ech(e)).toFixed(1),col:RGB(e.namespaceURI.includes('svg')?s.fill:s.color),op:op(e),b:[b.left,b.top,b.width,b.height],inactif:!!e.closest(':disabled'),jeu:!e.closest('[role=dialog]')&&!!e.closest('[data-jeu],.plateau,.pk-plateau,.pk-dock,.pk-tete,.consigne,.chevalet,.poincon,.reserve,.tag,.gestes,.table-souple')})}
-  for(const e of document.querySelectorAll('input:not([type=radio]):not([type=checkbox])')){if(!vis(e))continue;const b=e.getBoundingClientRect(),s=getComputedStyle(e,e.value?null:'::placeholder');if(+s.opacity==0)continue;out.push({t:'champ '+(e.value||e.placeholder),c:e.className,px:+(parseFloat(s.fontSize)*ech(e)).toFixed(1),col:RGB(s.color),op:op(e)*(e.value?1:+s.opacity),b:[b.left,b.top,b.width,b.height]})}
+  for(const e of document.querySelectorAll('input:not([type=radio]):not([type=checkbox])')){if(!vis(e)||(modale&&!modale.contains(e)))continue;const b=e.getBoundingClientRect();if(cache(e,b))continue;const s=getComputedStyle(e,e.value?null:'::placeholder');if(+s.opacity==0)continue;out.push({t:'champ '+(e.value||e.placeholder),c:e.className,px:+(parseFloat(s.fontSize)*ech(e)).toFixed(1),col:RGB(s.color),op:op(e)*(e.value?1:+s.opacity),b:[b.left,b.top,b.width,b.height]})}
   return out});
  const st=await p.addStyleTag({content:'*,*::before,*::after,*::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;animation-play-state:paused!important;transition:none!important}svg text{fill:transparent!important}'});
  const img=await p.screenshot();await st.evaluate(e=>e.remove());

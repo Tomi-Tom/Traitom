@@ -7,8 +7,8 @@ export const typo = (t: string): string => t.replace(/ ([?!:;»])/g, '\u00a0$1')
 /** « de Tom », « d’Alice ». */
 export const de = (nom: string): string => (/^[aeiouhy]/i.test(nom.normalize('NFD')) ? `d’${nom}` : `de ${nom}`);
 
-export const liste = (noms: readonly string[]): string =>
-  noms.length <= 1 ? (noms[0] ?? '') : `${noms.slice(0, -1).join(', ')} et ${noms.at(-1)!}`;
+export const liste = (noms: readonly string[], mot = 'et'): string =>
+  noms.length <= 1 ? (noms[0] ?? '') : `${noms.slice(0, -1).join(', ')} ${mot} ${noms.at(-1)!}`;
 
 export const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 

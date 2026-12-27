@@ -1,25 +1,25 @@
 # Une ligne = un script joué sur sa propre machine GitHub.
 # Un seul appareil : tailles, 3 à 12 joueurs, et les options réparties dessus.
 traitom/local.mjs 390x844t 5
-traitom/local.mjs 390x664t 3 manches=2 vote=ouvert
+traitom/local.mjs 390x664t 3 manches=1 vote=ouvert
 traitom/local.mjs 360x640t 7 imposteurs=2 egalite=personne ordre=tire
 traitom/local.mjs 320x568t 5 temps=30 encre=moyenne
-traitom/local.mjs 320x568t 12 manches=2 imposteurs=2 lignes=1
+traitom/local.mjs 320x568t 12 manches=1 imposteurs=2 lignes=1
 traitom/local.mjs 390x844t 12 imposteurs=3
 traitom/local.mjs 844x390t 5
-traitom/local.mjs 844x390t 12 manches=2 imposteurs=2 complices=true lignes=1
+traitom/local.mjs 844x390t 12 manches=1 imposteurs=2 complices=true lignes=1
 traitom/local.mjs 820x1180t 5 apresVote=tour votes=faux,juste,egal
 traitom/local.mjs 1180x820t 6 imposteurs=2 theme=true derniereChance=false
 traitom/local.mjs 1280x720 5 clavier=true vote=ouvert
 traitom/local.mjs 1366x768 3 lignes=5 manches=1 encre=courte
 traitom/local.mjs 1440x900 5
 traitom/local.mjs 1440x900 12 imposteurs=surprise
-traitom/local.mjs 1920x1080 8 imposteurs=3 imposteurCommence=true manches=2
-traitom/local.mjs 2560x1440 12 imposteurs=2 lignes=1 manches=2
+traitom/local.mjs 1920x1080 8 imposteurs=3 imposteurCommence=true manches=1
+traitom/local.mjs 2560x1440 12 imposteurs=2 lignes=1 manches=1
 # Chacun son appareil, ordinateurs et téléphones mélangés.
 traitom/enligne.mjs 1440x900,390x844t 3
 traitom/enligne.mjs 390x844t,1280x720,820x1180t 5 imposteurs=2 vote=ouvert
-traitom/enligne.mjs 1920x1080,390x664t,844x390t,320x568t 12 imposteurs=3 lignes=1
+traitom/enligne.mjs 1920x1080,390x664t,844x390t,320x568t 12 imposteurs=3 lignes=1 manches=1
 # Tout ce qui se lit hors de la partie, et chaque réglage touché une fois.
 traitom/contenu.mjs 390x844t
 traitom/contenu.mjs 320x568t

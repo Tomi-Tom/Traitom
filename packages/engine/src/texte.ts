@@ -57,13 +57,23 @@ function ecart(a: string, b: string): number {
   return ligne[b.length]!;
 }
 
+/** Comme ça se prononce, à peu près : « éléfant », « carote », « kiosk ». */
+const alOreille = (m: string): string =>
+  m
+    .replace(/ph/g, 'f')
+    .replace(/qu?|ck/g, 'k')
+    .replace(/c(?=[aourlt])/g, 'k')
+    .replace(/eau|au/g, 'o')
+    .replace(/y/g, 'i')
+    .replace(/(.)\1/g, '$1');
+
 /** Vrai si la proposition désigne le mot secret. */
 export function memeMot(proposition: string, mot: string): boolean {
   const nu = mot.replace(/\s*\([^)]*\)\s*$/, '').trim();
   const attendues = new Set([...formes(mot), ...(nu ? formes(nu) : [])]);
   return formes(proposition).some((p) =>
     [...attendues].some((m) => {
-      if (p === m) return true;
+      if (p === m || (m.length >= 5 && alOreille(p) === alOreille(m))) return true;
       const permis = m.length >= 9 ? 2 : m.length >= 5 ? 1 : 0;
       // La première lettre doit tenir : « Poire » n'est pas « Foire ».
       return permis > 0 && p[0] === m[0] && ecart(p, m) <= permis;

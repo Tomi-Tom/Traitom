@@ -27,7 +27,7 @@ export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandea
       {bandeau}
       <main>
         <section className="grande-addition papier">
-          <h1>{typo(haut === bas ? 'Tout le monde à égalité !' : tuGagnes ? 'Tu gagnes !' : `${liste(gagnants.map((j) => j.nom))} ${gagnants.length > 1 ? 'gagnent' : 'gagne'} !`)}</h1>
+          <h1>{typo(haut === bas ? 'Tout le monde à égalité !' : tuGagnes ? 'Tu gagnes !' : gagnants.length > 3 ? `${gagnants.length} gagnants !` : `${liste(gagnants.map((j) => j.nom))} ${gagnants.length > 1 ? 'gagnent' : 'gagne'} !`)}</h1>
           <p className="aide">
             {vue.manche} manche{vue.manche > 1 ? 's' : ''}, {vue.joueurs.length} convives
           </p>
@@ -43,7 +43,7 @@ export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandea
               </li>
             ))}
           </ol>
-          <p className="paie">{typo(paient.length === 0 ? 'On partage l’addition.' : `${liste(paient.map((j) => j.nom))} ${paient.length > 1 ? 'paient' : 'paie'} l’addition.`)}</p>
+          <p className="paie">{typo(paient.length === 0 ? 'On partage l’addition.' : paient.length > 3 ? `Les ${paient.length} derniers paient l’addition.` : `${liste(paient.map((j) => j.nom))} ${paient.length > 1 ? 'paient' : 'paie'} l’addition.`)}</p>
         </section>
         {dessins.length > 0 && (
           <section className="galerie" data-n={dessins.length} aria-label="Les dessins de la partie">

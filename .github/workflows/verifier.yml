@@ -28,7 +28,11 @@ jobs:
         run: npm run typecheck
       - name: Tests
         if: ${{ !cancelled() }}
-        run: npm test
+        # L'un après l'autre : un échec ne cache pas les suivants.
+        run: |
+          mauvais=0
+          for p in engine server worker client; do npm test -w @traitom/$p || mauvais=1; done
+          exit $mauvais
       - name: Construction
         if: ${{ !cancelled() }}
         run: npm run build

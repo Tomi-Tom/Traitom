@@ -25,11 +25,11 @@ await p.tape(p.locator('.rayon summary').first());
 await vue('mots-rayon', { contraste: true });
 await p.tape(p.locator('.rayon .voir').first());
 await vue('mots-extrait');
-const avant = await p.locator('.total strong').innerText();
+const avant = await p.locator('.total').innerText();
 await p.locator('.recherche input').fill('dino');
 await vue('mots-recherche', { contraste: true });
 await p.tape(p.locator('.rayon .case').first());
-ko((await p.locator('.total strong').innerText()) !== avant, `cocher un thème change le compte (${avant} puis ${await p.locator('.total strong').innerText()})`);
+ko((await p.locator('.total').innerText()) !== avant, `cocher un thème change le compte (${(await p.locator('.total').innerText()).slice(0, 60)})`);
 await p.tape(p.but('Garder ces mots'));
 ko((await p.evaluate(() => JSON.parse(localStorage.getItem('traitom.options')).themes.length)) > 0, 'les thèmes choisis sont gardés');
 if (await p.locator('.menu-accueil .porte').count()) { await p.tape(p.but('Rejoindre')); await vue('porte-erreur', { contraste: true }); } else { await p.tape(p.but('Chacun le sien')); await p.waitForSelector('.porte'); await vue('porte', { contraste: true }); await p.tape(p.but('Rejoindre')); await vue('porte-erreur', { contraste: true }); await p.tape('.retour'); }
@@ -70,6 +70,7 @@ ko(attendus.every((k) => bouge.has(k)), `chaque réglage se change et se garde${
 await p.evaluate(() => localStorage.setItem('traitom.options', JSON.stringify({ lignes: 1, temps: 0 })));
 await p.reload();
 await p.waitForSelector('.registre');
+for (let i = 0; i < 3; i++) await p.locator('.registre input').nth(i).fill(NOMS[i]);
 await p.tape(p.but('Distribuer les additions'));
 await p.waitForSelector('.table');
 await p.tape(p.but('Menu'));

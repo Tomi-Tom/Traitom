@@ -1,4 +1,5 @@
 /** Pendant la partie : les règles, la main, partir. */
+import { BoutonSon } from '@tombp/arcade';
 import { useState, type ReactNode } from 'react';
 
 import { ecrireDecale, lireDecale } from '../lib/memoire.js';
@@ -25,6 +26,10 @@ export function Menu({
   return (
     <Feuillet titre="Pause" surFermer={surFermer}>
       {children}
+      <div className="reglage-son">
+        <span>Le son</span>
+        <BoutonSon />
+      </div>
       <Case
         titre="Au doigt, la mine dépasse"
         aide="Le crayon écrit un peu au-dessus de ton doigt, pour que ta main ne cache pas la ligne."

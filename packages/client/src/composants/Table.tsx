@@ -14,6 +14,7 @@ import { useDepouillement } from '../lib/scene.js';
 import { sons } from '../lib/sons.js';
 import { nomDe, nomsDe, pluriel, typo } from '../lib/textes.js';
 import type { TraitVif } from '../lib/vif.js';
+import { garderDessin } from '../lib/galerie.js';
 import { Addition } from './Addition.js';
 import { Bouton } from './Bouton.js';
 import { Convives, type Place } from './Convives.js';
@@ -107,6 +108,7 @@ export function Table(props: TableProps) {
   }, [dessine, etape, partage]);
   useEffect(() => {
     if (phase !== 'bilan') return;
+    garderDessin(vue);
     const t = window.setTimeout(() => setRejeu((r) => r + 1), 900);
     return () => window.clearTimeout(t);
   }, [phase, vue.manche]);
@@ -224,14 +226,14 @@ export function Table(props: TableProps) {
         </button>
         <div className="consigne" role="status" aria-live="polite">
           <h1>
-            {dit.signe !== undefined && <Signe s={dit.signe} />}
+            {dit.signe !== undefined && <Signe s={dit.signe} />}{' '}
             <span>{typo(dit.titre)}</span>
           </h1>
           <p>{typo(dit.detail)}</p>
         </div>
         <div className="barre-fin">
           {fin !== null && <Chrono fin={fin} />}
-          <BoutonSon />
+          {forme === 'table' && <BoutonSon />}
         </div>
       </header>
       {props.bandeau}
@@ -322,7 +324,7 @@ export function Table(props: TableProps) {
             )}
             <div className="petits">
               <Bouton genre="papier" onClick={() => setRejeu((r) => r + 1)}>
-                Revoir le dessin
+                Revoir
               </Bouton>
               <Bouton genre="papier" onClick={() => void enregistrer()}>
                 Garder l’image
@@ -393,8 +395,8 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       const q = vue.aQui;
       if (c.garde) return { titre: `Passe l’appareil à ${nom(q)}`, detail: `${vue.options.temps} secondes pour une ligne.`, ...signe(q) };
       if (q === moi) {
-        if (c.leve) return { titre: 'Elle te va, cette ligne ?', detail: 'Pose-la, ou refais-la.', ...signe(q) };
-        return { titre: partage ? `À ${nom(q)} de tracer` : `À toi, ${nom(q)}`, detail: `Une seule ligne, sans lever le crayon. ${ligne}`, ...signe(q) };
+        if (c.leve) return { titre: 'On la garde ?', detail: 'Pose-la, ou refais-la.', ...signe(q) };
+        return { titre: partage ? `À ${nom(q)} de tracer` : `À toi, ${nom(q)}`, detail: ligne.replace(/\.$/, ', d’un seul geste.'), ...signe(q) };
       }
       return { titre: `${nom(q)} trace sa ligne`, detail: ligne, ...signe(q) };
     }
@@ -402,7 +404,7 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
       const combien = nb !== null && nb > 1 ? `Il y a ${nb} traîtres. ` : '';
       if (c.garde) return { titre: `Passe l’appareil à ${nom(moi)}`, detail: 'Son vote est secret.', ...signe(moi) };
       if (c.peutVoter) {
-        const qui = vue.revote ? `Égalité ! Second vote, entre ${nomsDe(vue, vue.candidats)}.` : `${combien}Pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'} devant ${c.aDesigner > 1 ? 'eux' : 'quelqu’un'}.`;
+        const qui = vue.revote ? vue.candidats.length > 3 ? 'Égalité ! On vote une seconde fois.' : `Égalité ! Second vote, entre ${nomsDe(vue, vue.candidats)}.` : `${combien}Pose ${c.aDesigner > 1 ? `tes ${c.aDesigner} salières` : 'ta salière'} devant ${c.aDesigner > 1 ? 'eux' : 'quelqu’un'}.`;
         return { titre: partage ? `${nom(moi)}, qui est le traître ?` : 'Qui n’avait pas le mot ?', detail: qui, ...signe(moi) };
       }
       return { titre: moi === null || !vue.participants.includes(moi) ? 'Ils votent' : 'C’est noté', detail: `On attend ${nomsDe(vue, vue.attendus)}.` };
@@ -410,8 +412,8 @@ function consigne({ vue, partage }: TableProps, phase: string, c: Contexte): { t
     case 'depouillement': {
       const s = c.scrutin!;
       if (!c.scene.accuse) return { titre: 'On compte les salières', detail: '' };
-      if (s.suite === 'revote') return { titre: `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On vote une seconde fois, entre eux seulement.' };
-      if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? `Égalité entre ${nomsDe(vue, s.egalite)}.` : 'Aucune salière sur la table.' };
+      if (s.suite === 'revote') return { titre: s.egalite.length > 3 ? `Égalité à ${s.egalite.length} !` : `Égalité entre ${nomsDe(vue, s.egalite)}`, detail: 'On vote une seconde fois, entre eux seulement.' };
+      if (s.accuses.length === 0) return { titre: 'Personne n’est accusé', detail: s.egalite.length ? (s.egalite.length > 3 ? `Égalité à ${s.egalite.length}.` : `Égalité entre ${nomsDe(vue, s.egalite)}.`) : 'Aucune salière sur la table.' };
       if (!c.scene.fini) return { titre: `La table accuse ${nomsDe(vue, s.accuses)}`, detail: 'Et…' };
       const innocents = s.accuses.filter((id) => !s.coupables.includes(id));
       const titre = s.coupables.length ? `${nomsDe(vue, s.coupables)} ${s.coupables.length > 1 ? 'n’avaient' : 'n’avait'} pas le mot !` : `Raté : ${nomsDe(vue, innocents)} ${innocents.length > 1 ? 'avaient' : 'avait'} le mot`;
@@ -461,7 +463,7 @@ function Etui({ vue, vif, leve, aMoi, signe: s, poser, refaire, bloque, clavier 
           Refaire
         </Bouton>
         <Bouton s={s} onClick={poser} disabled={bloque} touche="Entrée">
-          Poser ma ligne
+          Poser
         </Bouton>
       </div>
     );

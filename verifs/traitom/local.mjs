@@ -10,12 +10,16 @@ const clavier = o.clavier; delete o.clavier;
 const b = await ouvrir();
 const p = await appareil(b, T, { options: { manches: 3, ...o } });
 const vue = album(p, `local-${T}-${n}`);
+const marque = () => p.evaluate(() => { const t = document.querySelector('.table'); return `${t?.dataset.phase} ${t?.dataset.garde} ${localStorage.getItem('traitom.partie')?.length} ${document.querySelector('.consigne h1')?.innerText}`; });
 const suite = async () => {
   await p.waitForSelector('.mains .bouton.crayon:not(:disabled)', { timeout: 15000 });
+  const avant = await marque();
   await p.waitForTimeout(clavier ? 500 : 30);
   if (clavier) await p.keyboard.press('Enter');
   else await p.tape('.mains .bouton.crayon:not(:disabled)');
-  await p.waitForTimeout(60);
+  for (let i = 0; i < 100 && (await marque()) === avant; i++) await p.waitForTimeout(50);
+  exige((await marque()) !== avant, 'le bouton principal n’a rien fait');
+  await p.waitForTimeout(40);
 };
 await vue('accueil', { attente: 3600, contraste: true });
 await p.tape(p.but(/Mettre la table|Sur un seul/));

@@ -87,7 +87,7 @@ export function Salle({ vue, envoyer, erreur, bandeau, surPartir }: { vue: VueSa
   const monSigne = vue.membres.find((m) => m.id === vue.moi)?.signe;
   const nomHote = vue.membres.find((m) => m.id === vue.hote)?.nom ?? '…';
   return (
-    <Cadre className="salle en-ligne" surRetour={surPartir} retour="Quitter" verre={false}>
+    <Cadre className="salle en-ligne" surRetour={surPartir} retour="Quitter">
       {bandeau}
       <main>
         <section className="registre">

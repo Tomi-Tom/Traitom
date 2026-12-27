@@ -293,7 +293,13 @@ export function Feuille({ traits, signeDe, nomDe, vif, main = null, enAvant = nu
         setRejeuDe(l[i]!.joueur);
         surRejeuRef.current?.(i);
       }
-      const trait = l[i]!;
+      const trait = l[i];
+      // La manche suivante a commencé pendant le film : il n'y a plus rien à montrer.
+      if (!trait) {
+        i = l.length;
+        debut = -Infinity;
+        return;
+      }
       const total = trait.points.length / 2;
       const jusqua = calme ? total : Math.max(1, Math.round(total * Math.min(1, (t - debut) / duree)));
       if (jusqua > avance.fait) avance = peindre(ctx, trait.points, signe(s(trait.joueur)).couleur, toile.width, { avance, jusqua, fin: jusqua === total });

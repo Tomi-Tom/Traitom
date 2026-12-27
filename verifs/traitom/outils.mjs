@@ -45,7 +45,7 @@ export async function appareil(b, t, { options = null, depart = '', garde = null
   p.tape = async (sel, ms = 30) => {
     const l = typeof sel === 'string' ? p.locator(sel).first() : sel.first();
     await l.waitFor({ state: 'visible', timeout: 12000 });
-    await l.scrollIntoViewIfNeeded();
+    await l.evaluate((e) => { if (e.closest('.ecran,.feuillet-corps')) e.scrollIntoView({ block: 'center' }); });
     const r = await l.boundingBox();
     await p.bas(r.x + r.width / 2, r.y + r.height / 2);
     await p.waitForTimeout(ms);
@@ -157,7 +157,7 @@ export const mesure = (p) => p.evaluate(() => {
     if (b.width < 2) continue;
     if (doigt && (b.width < 43.5 || b.height < 43.5)) r.cible.push(`${nom(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     if (b.left < -1 || b.right > W + 1) r.dehors.push(nom(e));
-    if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1)) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
+    if (e.closest('.table,.accueil') && (b.top < -1 || b.bottom > H + 1) && !(e.closest('.convives') && document.querySelector('[data-phase=bilan]'))) r.dehors.push(`${nom(e)} (${Math.round(b.bottom)} sur ${H})`);
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
     if (x > 0 && x < W && y > 0 && y < H) { const q = document.elementFromPoint(x, y); if (q && !z.contains(q) && !q.contains(z) && !q.closest('.depart') && !e.closest('.carte-dedans,.feuillet-corps')) r.couvert.push(`${nom(e)} < ${nom(q)}`); }
   }

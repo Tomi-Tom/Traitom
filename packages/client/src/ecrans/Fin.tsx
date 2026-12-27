@@ -5,10 +5,13 @@ import type { ReactNode } from 'react';
 
 import { Bouton } from '../composants/Bouton.js';
 import { Decor } from '../composants/Decor.js';
+import { lireDessins } from '../lib/galerie.js';
 import { Signe } from '../composants/Signe.js';
+import { Vignette } from '../composants/Vignette.js';
 import { liste, typo } from '../lib/textes.js';
 
 export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandeau }: { vue: VuePartie; moi: number | null; surRejouer: (() => void) | null; surSalle: (() => void) | null; surSortir: () => void; attente?: string; bandeau?: ReactNode }) {
+  const dessins = lireDessins();
   const rang = [...vue.joueurs].sort((a, b) => b.points - a.points);
   const [haut, bas] = [rang[0]?.points ?? 0, rang.at(-1)?.points ?? 0];
   const gagnants = rang.filter((j) => j.points === haut);
@@ -16,7 +19,7 @@ export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandea
   const tuGagnes = gagnants.length === 1 && gagnants[0]!.id === moi;
   return (
     <div className="ecran fin">
-      <Decor />
+      <Decor verre />
       <header className="barre-simple">
         <LienArcade id="TBP-015" />
         <BoutonSon />
@@ -42,6 +45,13 @@ export function Fin({ vue, moi, surRejouer, surSalle, surSortir, attente, bandea
           </ol>
           <p className="paie">{typo(paient.length === 0 ? 'On partage l’addition.' : `${liste(paient.map((j) => j.nom))} ${paient.length > 1 ? 'paient' : 'paie'} l’addition.`)}</p>
         </section>
+        {dessins.length > 0 && (
+          <section className="galerie" data-n={dessins.length} aria-label="Les dessins de la partie">
+            {dessins.map((s) => (
+              <Vignette key={s.manche} s={s} />
+            ))}
+          </section>
+        )}
         <div className="depart">
           {surRejouer ? (
             <Bouton s={0} onClick={surRejouer}>

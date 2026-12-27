@@ -43,7 +43,7 @@ export function Accueil({ reprises, surLocal, surEnLigne, surRegles, surMots }: 
   }, [etat, vif]);
   const prise = useMemo(() => ({ id: main, signe: main, encre: 'moyenne' as const, decale: lireDecale() }), [main]);
   return (
-    <Cadre className="accueil" gauche={<LienArcade id="TBP-015" />}>
+    <Cadre className="accueil" verre gauche={<LienArcade id="TBP-015" />}>
       <main>
         <h1 className="sr-only">Traitom</h1>
         <div className="centre">

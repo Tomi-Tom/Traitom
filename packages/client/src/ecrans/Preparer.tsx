@@ -62,7 +62,7 @@ export function Preparer({ surJouer, surRetour }: { surJouer: (l: Convive[], o: 
     }
   };
   return (
-    <Cadre className="salle" surRetour={surRetour} verre={false}>
+    <Cadre className="salle" surRetour={surRetour}>
       <main>
         <form className="registre" onSubmit={(e) => void jouer(e)}>
           <div className="registre-tete">

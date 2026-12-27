@@ -29,6 +29,13 @@ export type Raccourcis = Record<string, (() => void) | false | null | undefined>
 
 const touche = (e: KeyboardEvent): string => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 
+/** Parcourt-on l'écran au clavier ? Après un clic, Entrée valide l'étape, pas le bouton cliqué. */
+let auClavier = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => e.key === 'Tab' && (auClavier = true), true);
+  window.addEventListener('pointerdown', () => (auClavier = false), true);
+}
+
 /** `cle` change quand l'écran change de question : le répit repart. */
 export function useRaccourcis(actif: boolean, raccourcis: Raccourcis, cle: string): void {
   const ref = useRef(raccourcis);
@@ -41,8 +48,8 @@ export function useRaccourcis(actif: boolean, raccourcis: Raccourcis, cle: strin
     if (!actif) return;
     const sur = (e: KeyboardEvent) => {
       if (occupe(e) || Date.now() - depuis.current < REPIT_MS) return;
-      // Entrée sur un bouton appuie sur ce bouton, et rien d'autre.
-      if (e.key === 'Enter' && e.target instanceof HTMLElement && e.target.closest('button, a, summary')) return;
+      // Entrée sur un bouton choisi au clavier appuie sur ce bouton, et rien d'autre.
+      if (auClavier && e.key === 'Enter' && e.target instanceof HTMLElement && e.target.closest('button, a, summary')) return;
       const action = ref.current[touche(e)];
       if (!action) return;
       e.preventDefault();

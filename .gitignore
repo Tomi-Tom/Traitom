@@ -7,3 +7,6 @@ dist/
 node_modules/
 verifs/captures/
 verifs/.debut
+
+.vercel
+.env*

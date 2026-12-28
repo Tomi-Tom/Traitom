@@ -4,8 +4,8 @@
 qui ne l'a pas. De 3 à 12 joueurs, sur un seul appareil qu'on se passe, ou chacun le sien.
 Téléphone, tablette et ordinateur, et on peut mélanger.
 
-- En ligne : pas encore. Adresse prévue : https://traitom.tombp.fr
-- Statut : jouable en local, en vérification sur la branche `mobile`
+- En ligne : https://traitom.tombp.fr
+- Statut : en ligne
 - Dépôt : https://github.com/Tomi-Tom/Traitom
 
 ## Reprendre en 2 minutes
@@ -102,9 +102,9 @@ mot qui aurait besoin d'une parenthèse. Au départ, seuls les mots faciles du q
 
 ## Mise en ligne
 
-Rien n'est publié. Prévu :
+En ligne depuis le 28 décembre 2026 :
 
-- **La page** : projet Vercel `traitom`. `VITE_CHANNEL_URL` est posée dans `vercel.json`.
+- **La page** : projet Vercel `traitom`, publiée à la main avec `vercel deploy --prod` tant que Vercel n'est pas relié au dépôt. `VITE_CHANNEL_URL` est posée dans `vercel.json`.
 - **Le serveur** : le Worker `traitom-salon`, à la main, avec `npm run worker:deploy`
   (après `npx wrangler login` une fois).
 

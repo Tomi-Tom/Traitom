@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { lisible } from '../lisible.mjs';
 
-export const ADRESSE = 'http://localhost:5198/';
+export const ADRESSE = process.env.URL_JEU ?? 'http://localhost:5198/';
 export const ouvrir = () => chromium.launch({ channel: 'chrome' });
 export const taille = (t) => t.replace('t', '').split('x').map(Number);
 export const auDoigt = (t) => t.endsWith('t');

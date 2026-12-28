@@ -23,6 +23,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Tant que Vercel n'est pas relié au dépôt, la page est publiée à la main avant l'envoi sur main.
+          grep -q '^VERCEL_LIE=non' verifs/ports.env && exit 0
           for i in $(seq 1 50); do
             # La publication « Production » de cette version, pas l'aperçu de la branche mobile.
             ID=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&environment=Production" -q '.[0].id // empty')
@@ -36,9 +38,18 @@ jobs:
       - run: sleep 15 && source ports.env && node en-ligne.mjs "https://$ADRESSE/"
         shell: bash
         working-directory: verifs
+      - name: Une partie entière, ordinateur et téléphones mélangés, sur le vrai salon
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci && npm run build -w @traitom/engine && source verifs/ports.env && cd verifs
+          URL_JEU="https://$ADRESSE/" timeout 400 node traitom/enligne.mjs 1440x900,390x844t 4
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: en-ligne
-          path: verifs/captures
+          path: |
+            verifs/captures
+            verifs/traitom/**/*.png
+            verifs/traitom/**/*.jpg
           retention-days: 7
